@@ -60,3 +60,31 @@ Soru: *THY'nin Air Europa'ya dönüştürülebilir borç olarak yatıracağı tu
 - *Neden vektör RAG önde?* Sorular çoğunlukla rakam/tarih/tutar istiyor; bunlar grafa ilişki olarak girmiyor. Graf burada yalnızca hangi sayfalara bakılacağını belirliyor ve doğru sayfa atıflarda 14/40 soruda görünüyor. Hafta 4'te iki yöntemi birleştireceğiz.
 - *Gecikme neden 27 sn?* Soru başına iki model çağrısı, yerel 8B model. Hedef bu kurulumla gerçekçi değildi; Hafta 4'te çağrı sayısını azaltmayı deneyeceğiz.
 - *Test seti neden küçük?* 40 sayfa, 40 soru; Hafta 3 için baseline. Sonuçlar bu boyutta kaba ölçümdür.
+
+---
+
+# Hafta 5 ara demo akışı (arayüz üzerinden, 5 dakika)
+
+Hafta 3'teki komut satırı demosunun yerine tarayıcıdaki arayüz kullanılır. Hazırlık Sıla'nın bilgisayarında:
+
+1. `docker compose up -d --build` (Neo4j, PostgreSQL, Redis, gateway, ajanlar), Ollama açık.
+2. İlk kez: `alembic upgrade head` (0002 geçmiş alanlarını ekler).
+3. `cd frontend`, ilk kez `npm install`, sonra `npm run dev` ve http://localhost:5173. API anahtarı `.env` içindeki `API_KEYS` değeri (varsayılan `gelistirme-anahtari`).
+4. **Isınma:** "Yeni soru" ekranından bir soruyu bir kez çalıştır, ilk çağrı modeli belleğe yükler.
+5. Deney tabloları için bir kez `python -m src.olcum.deneyler --sinir 10` (yaklaşık 15–25 dk). Çıktıdan sonra `results/deneyler.json` oluşur ve "AI deneyleri" ekranı dolar.
+
+| Süre | Ekran | Ne yapılır |
+|---|---|---|
+| 0:00–0:30 | Giriş | API anahtarıyla gir. Her kullanıcının geçmişi yalnızca kendisine görünür. |
+| 0:30–2:00 | Yeni soru → Cevap | **Create:** örnek soruyu seç, "GraphRAG" ile cevapla. Güven mührünü ve atıf alıntısını göster, "kaynakta doğrulanamayan alıntı cevaptan elenir" de. |
+| 2:00–2:45 | Cevap | **Update:** adı değiştir, not yaz ve kaydet. |
+| 2:45–3:15 | Araştırmalarım | **Read:** listede kaydı bul, arama kutusunu göster. Sayfayı yenile, kayıt PostgreSQL'den geri gelir. |
+| 3:15–3:45 | Bilgi grafiği | Pegasus ara, bir ilişkiye tıkla: kanıt cümlesi ve kaynak sayfa görünür. |
+| 3:45–4:30 | AI deneyleri | GraphRAG ve vektör RAG tablosunu, derinlik ve önbellek deneylerini göster. Hedeflerin tamamı karşılanmadı, dürüstçe söyle. |
+| 4:30–5:00 | Araştırmalarım | **Delete:** kaydı sil, onay penceresini göster. |
+
+Yedek planlar:
+
+- **Model yavaşsa:** bekleme ekranı geçen süreyi gösterir. 60 saniyeyi geçerse önceden kaydedilmiş bir araştırmayı "Araştırmalarım"dan aç ve cevap ekranını oradan anlat.
+- **API'ye ulaşılamıyor hatası:** `docker compose ps` ile gateway'in ayakta olduğunu kontrol et, hata ekranında "Tekrar dene".
+- **Beklenen sorular:** F1 hedefi neden karşılanmadı? (`docs/11-hafta3-olcum.md`: sorular rakam/tarih ağırlıklı, graf doğru sayfaya ulaşmayı sağlıyor ama cevabı vektör RAG daha iyi çıkarıyor.) Uydurma atıf nasıl %0? (atıf sayfa metninde doğrulanamazsa elenir.)

@@ -4,7 +4,8 @@ GraphRAG hattını HTTP üzerinden sunar. Swagger (OpenAPI) belgesi otomatik ür
 
 | Dosya | İş |
 |---|---|
-| `main.py` | FastAPI uygulaması: `GET /saglik`, `POST /sor` |
+| `main.py` | FastAPI uygulaması (uçlar aşağıdaki tabloda) |
+| `arastirma.py` | Araştırma geçmişi (CRUD): PostgreSQL ve bellek depoları, güven mührü, kullanıcı eşleme |
 | `guvenlik.py` | API anahtarı doğrulama (`X-API-Key`) ve kayan pencereli istek sınırı |
 | `servis.py` | Soru temizleme, GraphRAG çağrısı, telemetri kancası (`telemetri(olay)`) |
 
@@ -63,7 +64,7 @@ Kurallar:
 
 ## Sonraki adımlar
 - Anahtarları `api_keys` tablosundan okumak (şimdilik `API_KEYS` ortam değişkeni)
-- `/sor` isteğine `derinlik` alanı eklemek (`pipeline.derinlik_sinirla` hazır, 1-3)
+- (Hafta 5'te tamamlandı) `derinlik` alanı `POST /arastirmalar` içinde
 
 ## Mikro servis modu (Hafta 4)
 
@@ -88,3 +89,23 @@ istemci --X-API-Key--> gateway (:8000) --X-Internal-Token--> graphrag-agent (:80
 
 ## Token telemetrisi
 Her model çağrısının `prompt_eval_count` (girdi) ve `eval_count` (çıktı) değerleri toplanıp `agent_logs.tokens_in/tokens_out` alanlarına yazılır. Önbellekten gelen cevapta model çağrılmadığı için token yazılmaz. Rapor: `python -m src.api.telemetri` toplam girdi/çıktı tokenını da verir.
+
+## Hafta 5: arayüz uçları
+
+Hepsi `X-API-Key` ister. Araştırmalar anahtara bağlı kullanıcıya aittir (anahtarın SHA-256 özeti → `users` satırı); başka kullanıcının kaydı `404` döner.
+
+| Uç | İş |
+|---|---|
+| `GET /giris` | Anahtar geçerli mi (giriş ekranı) |
+| `POST /arastirmalar` | **Create:** soruyu cevaplar ve kaydeder. Gövde: `soru`, `yontem` (`graphrag` \| `vektor`), `derinlik` (1–3) |
+| `GET /arastirmalar?ara=` | **Read:** listele, soru metninde ara |
+| `GET /arastirmalar/{id}` | **Read:** cevap, atıflar, güven mührü, not |
+| `PATCH /arastirmalar/{id}` | **Update:** `baslik` ve/veya `not` |
+| `DELETE /arastirmalar/{id}` | **Delete** (`204`) |
+| `GET /graf?ara=&derinlik=&sinir=` | Bilgi grafiği görünümü (mikro servis modunda ajan üzerinden) |
+| `GET /deneyler` | Üç AI deneyinin tablosu (`results/deneyler.json`) |
+| `GET /sistem` | Telemetri özeti ve proje hedefleri |
+
+Ek hata kodları: `404` kayıt yok ya da başkasına ait, `501` özellik kapalı (graf için mikro servis modu gerekir), `502` ajan servisine ulaşılamadı, `504` model zaman aşımı.
+
+Önbellek anahtarı derinlik ve yöntem varsayılandan farklıysa bunları da içerir; yalnızca `yuksek` ve `orta` güvenli cevaplar önbelleğe girer. Tarayıcı için `CORS_ORIGINS` (varsayılan `http://localhost:5173`). Veritabanı alanları: `db/sql/0002_arastirma_gecmisi.sql`.

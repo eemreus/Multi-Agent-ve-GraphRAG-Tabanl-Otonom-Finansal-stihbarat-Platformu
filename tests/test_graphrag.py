@@ -44,6 +44,18 @@ def test_bozuk_json_dayanikli():
     assert isinstance(s.cevap, str)
 
 
+def test_model_servisi_hatasi_gizlenmez():
+    """Ollama'ya ulaşılamazsa "Kanıt yok" denmemeli, hata yukarı fırlamalı (API 502 verir)."""
+    import pytest
+
+    def gen(p):
+        if "varliklar" in p:
+            return json.dumps({"varliklar": ["Koç Holding"]})
+        raise ConnectionError("Ollama'ya ulaşılamadı")
+    with pytest.raises(ConnectionError):
+        cevapla(fake_query, "Koç Holding'in bağlı ortaklığı hangisidir?", gen)
+
+
 def test_kanit_metni():
     assert "[p1]" in kanit_metni([SATIR])
 

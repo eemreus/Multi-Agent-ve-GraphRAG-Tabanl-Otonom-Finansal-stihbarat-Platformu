@@ -71,6 +71,13 @@ class ResearchSession(Base):
     stop_reason: Mapped[str | None] = mapped_column(String(20))
     started_at: Mapped[datetime] = _zaman()
     finished_at: Mapped[datetime | None] = _zaman(null=True, varsayilan=False)
+    # 0002_arastirma_gecmisi.sql ile eklendi (Hafta 5, araştırma geçmişi)
+    title: Mapped[str | None] = mapped_column(Text)
+    note: Mapped[str | None] = mapped_column(Text)
+    method: Mapped[str] = mapped_column(String(10), server_default="graphrag")
+    depth: Mapped[int | None] = mapped_column(Integer)
+    result: Mapped[dict | None] = mapped_column(JSONB)
+    latency_ms: Mapped[int | None] = mapped_column(Integer)
 
 
 class SubQuery(Base):
