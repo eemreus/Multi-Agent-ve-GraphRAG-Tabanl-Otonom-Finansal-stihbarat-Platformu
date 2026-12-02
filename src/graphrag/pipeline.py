@@ -74,6 +74,7 @@ class Sonuc:
     atilan_atif: int = 0
     tokens_in: int = 0
     tokens_out: int = 0
+    kaynaklar: list[str] = field(default_factory=list)  # bakılan kaynak sayfa kimlikleri (vektör RAG atıf üretmez)
 
 
 def _json(raw: str) -> dict:
@@ -212,11 +213,12 @@ def pasaj_sec(soru: str, sayfalar: list[str], sayfa_metni: Callable[[str], str |
 
 
 def cevapla(query: Callable, soru: str, generate: Callable[[str], str],
-            sayfa_metni: Callable[[str], str | None] | None = None) -> Sonuc:
+            sayfa_metni: Callable[[str], str | None] | None = None,
+            derinlik: int = VARSAYILAN_DERINLIK) -> Sonuc:
     t0 = time.perf_counter()
     satirlar, adlar, ids = kanit_topla(query, soru, generate)
     satirlar = iliski_sirala(satirlar, soru)
-    pasajlar = pasaj_sec(soru, sayfa_adaylari(query, ids), sayfa_metni) if (sayfa_metni and ids) else []
+    pasajlar = pasaj_sec(soru, sayfa_adaylari(query, ids, derinlik=derinlik), sayfa_metni) if (sayfa_metni and ids) else []
     if not satirlar and not pasajlar:
         return Sonuc("Kanıt yok", [], (time.perf_counter() - t0) * 1000, 0, adlar)
     pasaj_metni = "\n\n".join(f"[{sid}] {t}" for sid, t in pasajlar) or "(yok)"

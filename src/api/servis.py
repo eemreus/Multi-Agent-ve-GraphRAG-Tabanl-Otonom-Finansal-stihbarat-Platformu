@@ -7,6 +7,8 @@ from typing import Callable
 from .onbellek import onbellek_anahtari
 
 MIN_SORU, MAKS_SORU = 3, 500
+VARSAYILAN_DERINLIK = 2          # src.graphrag.pipeline.VARSAYILAN_DERINLIK ile aynı
+YONTEMLER = ("graphrag", "vektor")
 
 
 class GecersizSoru(ValueError):
@@ -18,6 +20,22 @@ def soru_temizle(metin: str | None) -> str:
     if not (MIN_SORU <= len(t) <= MAKS_SORU):
         raise GecersizSoru(f"Soru {MIN_SORU}-{MAKS_SORU} karakter arasında olmalı.")
     return t
+
+
+def guven_etiketi(cevap: str, atiflar: list, atilan_atif: int, yontem: str = "graphrag") -> str:
+    """Cevabın güven mührü. Yalnızca sistemin gerçekten bildiği sinyallerden türetilir (uydurma puan yok):
+      yuksek    en az 1 atıf kaynakta doğrulandı, hiçbiri elenmedi
+      orta      atıf doğrulandı ama bazıları kaynakta bulunamayıp elendi
+      dusuk     cevap var ama doğrulanmış atıf yok
+      kanit_yok sistem "Kanıt yok" dedi
+      atifsiz   vektör RAG atıf üretmez (karşılaştırma için çalışır)"""
+    if yontem == "vektor":
+        return "atifsiz"
+    if (cevap or "").strip().lower().rstrip(".") == "kanıt yok":
+        return "kanit_yok"
+    if not atiflar:
+        return "dusuk"
+    return "yuksek" if atilan_atif == 0 else "orta"
 
 
 class SorServisi:
@@ -33,9 +51,20 @@ class SorServisi:
         self.onbellek = onbellek
         self.surum = surum
 
-    def sor(self, metin: str) -> dict:
+    def sor(self, metin: str, derinlik: int | None = None, yontem: str = "graphrag") -> dict:
+        """derinlik (1-3) ve yontem varsayılan değilse cevapla_fn'e anahtar sözcükle iletilir ve önbellek
+        anahtarına girer (farklı derinlik farklı cevap verebilir)."""
         soru = soru_temizle(metin)
-        anahtar = onbellek_anahtari(soru, self.surum)
+        if yontem not in YONTEMLER:
+            raise GecersizSoru(f"Yöntem {' ya da '.join(YONTEMLER)} olmalı.")
+        if derinlik is not None and not 1 <= int(derinlik) <= 3:
+            raise GecersizSoru("Graf derinliği 1, 2 ya da 3 olmalı.")
+        ek: dict = {}
+        if derinlik is not None and int(derinlik) != VARSAYILAN_DERINLIK:
+            ek["derinlik"] = int(derinlik)
+        if yontem != "graphrag":
+            ek["yontem"] = yontem
+        anahtar = onbellek_anahtari(soru, self.surum + "".join(f"|{k}={v}" for k, v in sorted(ek.items())))
         ozet = {"soru_ozeti": anahtar[:12]}  # ham soru loga yazılmaz
         t0 = time.perf_counter()
         if self.onbellek is not None:
@@ -44,13 +73,16 @@ class SorServisi:
                 gecikme = int((time.perf_counter() - t0) * 1000)
                 self.telemetri({"agent_name": "graphrag", "event_type": "sor_onbellek", "latency_ms": gecikme,
                                 "error_code": None, "payload": ozet})
-                return {**kayit, "gecikme_ms": gecikme, "onbellek": True}
+                return {**kayit, "gecikme_ms": gecikme, "onbellek": True, "token_sayisi": 0}
         hata, tokenlar = None, (None, None)
         try:
-            s = self.cevapla_fn(soru)
+            s = self.cevapla_fn(soru, **ek)
             tokenlar = (getattr(s, "tokens_in", None), getattr(s, "tokens_out", None))
             yanit = {"cevap": s.cevap, "atiflar": s.atiflar, "atilan_atif": s.atilan_atif,
-                     "kanit_sayisi": s.kanit_sayisi}
+                     "kanit_sayisi": s.kanit_sayisi, "kaynaklar": list(getattr(s, "kaynaklar", []) or []),
+                     "guven": guven_etiketi(s.cevap, s.atiflar, s.atilan_atif, yontem),
+                     "yontem": yontem, "derinlik": int(derinlik or VARSAYILAN_DERINLIK),
+                     "token_sayisi": int((tokenlar[0] or 0) + (tokenlar[1] or 0))}
         except Exception as e:  # model ya da graf hatası kullanıcıya ham gitmez
             hata = type(e).__name__
             raise
@@ -61,6 +93,6 @@ class SorServisi:
                             "error_code": hata, "payload": ozet})
         # Yalnızca kanıtlı cevap saklanır: hata yukarıda raise ile çıktı; atıfsız ya da "Kanıt yok"
         # cevabı saklamak kötü sonucu önbellek süresince (1 saat) tekrarlatırdı.
-        if self.onbellek is not None and yanit["atiflar"] and yanit["cevap"].strip().lower() != "kanıt yok":
+        if self.onbellek is not None and yanit["guven"] in ("yuksek", "orta"):
             self.onbellek.set(anahtar, yanit)
         return {**yanit, "gecikme_ms": gecikme, "onbellek": False}

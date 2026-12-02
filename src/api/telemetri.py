@@ -63,6 +63,12 @@ class Postgres:
         with self.engine.begin() as c:
             c.execute(text(sql), parametreler)
 
+    def yaz(self, sql: str, parametreler: dict) -> list[dict]:
+        """INSERT/UPDATE/DELETE ... RETURNING: işlemi onaylar ve dönen satırları verir."""
+        from sqlalchemy import text
+        with self.engine.begin() as c:
+            return [dict(r) for r in c.execute(text(sql), parametreler).mappings().all()]
+
     def sorgula(self, sql: str, parametreler: dict) -> list[dict]:
         from sqlalchemy import text
         with self.engine.connect() as c:
