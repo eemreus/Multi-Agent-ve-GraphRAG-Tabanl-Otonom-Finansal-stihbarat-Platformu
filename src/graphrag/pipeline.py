@@ -222,9 +222,12 @@ def cevapla(query: Callable, soru: str, generate: Callable[[str], str],
     if not satirlar and not pasajlar:
         return Sonuc("Kanıt yok", [], (time.perf_counter() - t0) * 1000, 0, adlar)
     pasaj_metni = "\n\n".join(f"[{sid}] {t}" for sid, t in pasajlar) or "(yok)"
+    ham = generate(CEVAP_PROMPT.format(soru=soru, pasajlar=pasaj_metni, kanitlar=kanit_metni(satirlar) or "(yok)"))
+    # Yalnızca modelin bozuk JSON üretmesi "Kanıt yok"a düşer. Model servisine ulaşılamaması gibi hatalar yukarı
+    # fırlar (API 502 verir): aksi halde Ollama kapalıyken bile 0,8 sn'de "Kanıt yok" dönüp gerçek sorunu gizler.
     try:
-        j = _json(generate(CEVAP_PROMPT.format(soru=soru, pasajlar=pasaj_metni, kanitlar=kanit_metni(satirlar) or "(yok)")))
-    except Exception:
+        j = _json(ham)
+    except ValueError:
         j = {}
     izinli = {(sid, r["evidence"].strip()) for r in satirlar for sid in (r.get("source_ids") or [])}
     sayfalar_metin = {sid: _ws(t) for sid, t in pasajlar}
