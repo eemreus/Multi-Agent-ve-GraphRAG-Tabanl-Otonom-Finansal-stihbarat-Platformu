@@ -51,3 +51,34 @@ Ekranlardaki şirket, kişi ve haber siteleri (Atlas Enerji, Boreas Enerji, Seli
 - **Kaynak çipi:** `[1] kap.org.tr · 2 Kas 2026` biçimi, REQ-03'teki "tıklanabilir kaynak ve erişim tarihi" şartını karşılar.
 - **Uyarılar:** Çelişki ve düşük güven, raporun en üstünde ve ilgili iddianın altında ayrıca belirtilir.
 - **Tek yazı tipi:** Inter.
+
+## Hafta 5 güncellemesi: gerçek sisteme göre ekranlar
+
+İlk prototip (sayfa "ParaGöz Prototip") kurgusal verilerle çizilmişti. Hafta 5'te gerçek API'ye bağlı arayüzü yazmadan önce aynı dosyaya **"Hafta 5 · Gerçek sisteme göre"** sayfası eklendi; eski sayfa karşılaştırma için olduğu gibi duruyor. Kod bu sayfadaki ekranlara göre yazıldı (`frontend/`).
+
+| Ekran | Kod | Route |
+|---|---|---|
+| 01 Giriş | `sayfalar/Giris.tsx` | `#/giris` |
+| 02 Araştırmalarım (geçmiş, arama, ad değiştir, sil) | `Arastirmalarim.tsx` | `#/arastirmalar` |
+| 03 Yeni soru (GraphRAG/Vektör, derinlik 1–3, örnek sorular) | `YeniSoru.tsx` | `#/yeni` |
+| 04 Cevap (güven mührü, atıflar, not) | `Cevap.tsx` | `#/arastirma/<id>` |
+| 05 Bilgi grafiği (Cytoscape) | `Graf.tsx` | `#/graf` |
+| 06 AI deneyleri | `Deneyler.tsx` | `#/deneyler` |
+| 07 Sistem ve ölçüm | `Sistem.tsx` | `#/sistem` |
+| 08 Durumlar (boş, yükleniyor, hata, silme onayı) | `bilesenler/ortak.tsx` | |
+
+Eski prototipten farklar ve nedenleri:
+
+- **Güven mührü yalnızca API'nin gerçekten ürettiği sinyallerden türer.** Mor "Çelişkili" damgası kaldırıldı, çünkü sistem şu an çelişki tespit etmiyor. Mevcut beş durum:
+
+| Mühür | Koşul |
+|---|---|
+| Yüksek (yeşil) | en az 1 atıf kaynak sayfada doğrulandı, hiçbiri elenmedi |
+| Orta (sarı) | atıf doğrulandı, bazıları elendi |
+| Düşük (kırmızı) | cevap var ama doğrulanmış atıf yok |
+| Kanıt yok (gri) | sistem "Kanıt yok" dedi |
+| Atıfsız (gri) | vektör RAG atıf üretmez |
+
+- Dört etkenli güven puanı ve atıf benzerlik yüzdesi ekranlardan çıkarıldı; API bu değerleri üretmiyor, kurgusal sayı göstermemek için.
+- Sistem ve deney ekranlarındaki rakamlar `results/` dosyalarından okunur. Ölçülmemiş deney "ölçüm bekliyor" gösterir, tabloya elle sayı yazılmaz.
+- Figma'daki telemetri ve hedef tablosu değerleri örnek olarak işaretlidir; gerçek değerler çalışan arayüzde görünür.

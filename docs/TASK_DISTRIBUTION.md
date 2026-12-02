@@ -50,3 +50,13 @@ Ayrıntı: [10-hafta3-plan.md](10-hafta3-plan.md)
 ## Genel not
 
 Bu dağılım bir başlangıç önerisidir, isterseniz değiştirilebilir. Önemli olan haftalar boyunca yükün dengeli kalması ve her iki kişinin commit geçmişinin repoda görünmesidir.
+
+## Hafta 5: Frontend + Ara Demo
+
+| Görev | Sorumlu | Gözden geçiren |
+|-------|---------|----------------|
+| Figma arayüzünü gerçek sisteme göre güncelleme ([09-mockup.md](09-mockup.md)) | Emre | Sıla |
+| Frontend: giriş, geçmiş (CRUD), yeni soru, cevap, graf, deneyler, sistem (`frontend/`) | Emre | Sıla |
+| Backend uçları ve `research_sessions` geçmiş alanları (`0002` migration) | Emre | Sıla |
+| 3 yapay zeka deneyi: GraphRAG/vektör RAG, graf derinliği 1–3, önbellek kapalı/açık (`src/olcum/deneyler.py`) | Emre (kod), Sıla (ölçümü kendi bilgisayarında çalıştırır) | Karşılıklı |
+| Canlı ara demo akışı ([14-demo-akisi.md](14-demo-akisi.md)) | Emre + Sıla | Karşılıklı |

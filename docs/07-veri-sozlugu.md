@@ -59,6 +59,12 @@ Kullanıcının başlattığı her araştırma.
 | stop_reason | varchar(20) | | `info_gain` (bilgi kazancı eşiği), `budget`, `manual`, `error` | `info_gain` |
 | started_at | timestamptz | NN | Başlangıç | |
 | finished_at | timestamptz | | Bitiş, çalışırken boş | |
+| title | text | | Hafta 5: kullanıcının verdiği ad; boşsa arayüz soruyu gösterir | `Pegasus ortaklık yapısı` |
+| note | text | | Hafta 5: kullanıcı notu | |
+| method | varchar(10) | NN, varsayılan `graphrag` | Hafta 5: `graphrag` ya da `vektor` | `graphrag` |
+| depth | int | 1–3 | Hafta 5: graf derinliği (vektör RAG'de boş) | `2` |
+| result | jsonb | | Hafta 5: cevap, atıflar, kanıt sayısı, güven mührü (atıf kaynak kimlikleri uuid olmadığı için `citations` yerine burada) | |
+| latency_ms | int | | Hafta 5: cevabın üretim süresi | `18400` |
 
 ## sub_queries
 
