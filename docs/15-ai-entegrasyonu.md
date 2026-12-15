@@ -176,6 +176,31 @@ Graftan gelen aday sayfalara vektör aramasının bulduğu sayfalar eklendi (`ce
 Ölçüm komutları (tekrarlamak için): `python -m src.graphrag.degerlendir --hibrit`, ardından
 `python -m src.olcum.run results/graphrag-hibrit.json results/vektor-sonuc.json`.
 
+### Deney 2 ve 3 (15 Aralık, ilk 10 soru, llama3.1:8b, toplam 10,4 dk)
+
+İlk 10 soru yalnızca tek ve iki adımlı sorulardan oluşuyor (S01-S10); üç adımlı ve çelişki soruları bu ölçümde yok.
+
+| Deney 2: graf derinliği | F1 | Ortalama süre |
+|---|---|---|
+| 1 | 0,566 | 11,1 sn |
+| 2 (varsayılan) | 0,666 | 10,3 sn |
+| 3 | 0,666 | 9,8 sn |
+
+Derinlik 1'den 2'ye çıkınca F1 0,10 artıyor, 2'den 3'e çıkınca artmıyor ve süre de artmıyor (10 soruda fark
+gürültü sınırında). Varsayılan derinliğin 2 olması bu ölçümle uyumlu. Derinlik 3'ün faydası bu soru sayısıyla
+söylenemez.
+
+| Deney 3: önbellek (aynı 10 soru iki kez) | İkinci turda ortalama süre | İkinci turda model çağrısı |
+|---|---|---|
+| Kapalı | 9,87 sn | 10 |
+| Açık | 1,42 sn | 2 |
+
+Önbellek açıkken ikinci turda 8 soru önbellekten geldi. Model çağrısına giden 2 soru, atıfı doğrulanamadığı için
+bilerek saklanmayan cevaplardı (yalnızca Yüksek ve Orta güvenli cevaplar saklanır). Önbellek, tekrarlanan soruda
+gecikmeyi yaklaşık yedide birine indiriyor.
+
+Uyarı: 10 soruluk örnek küçük, derinlik farkının gerçek olup olmadığı 40 soruyla (`--sinir 40`) doğrulanmalı.
+
 ### Sıradaki iyileştirmeler (etkisi büyükten küçüğe)
 
 1. Parça sıralamasını embedding ile yapmak: `pasaj_sec` içindeki sözcük örtüşmesi yerine vektör indeksinin benzerliği
