@@ -295,3 +295,15 @@ def test_degerlendirme_tek_soru_hatasinda_durmaz_hatayi_kaydeder():
     sonuc = calistir(sorgu, gen, qs)["questions"]
     assert sonuc[0]["graph"]["answer"] == "Tüpraş" and "hata" not in sonuc[0]["graph"]
     assert sonuc[1]["graph"]["hata"] == "model_servisi_yok" and sonuc[1]["graph"]["answer"] == ""
+
+
+def test_atif_kaynak_havuzu_butun_sayfalari_kapsar():
+    """Hibrit erişim test setinin dışındaki sayfalara atıf yapabilir; havuz eksikse bunlar yanlışlıkla uydurma sayılır."""
+    from pathlib import Path
+
+    from src.graphrag.degerlendir import kaynak_metinleri
+    havuz = kaynak_metinleri()
+    ham = [p.stem for p in Path("data/ham").rglob("*.txt") if not p.name.startswith("_")]
+    if len(ham) <= 40:
+        pytest.skip("Ham sayfa metinleri telif nedeniyle repoda yok (yalnızca Sıla'nın bilgisayarında)")
+    assert len(havuz) == len(ham) and set(havuz) == set(ham)

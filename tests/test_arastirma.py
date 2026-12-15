@@ -192,7 +192,7 @@ def test_deney1_turlere_gore_f1_hesaplar():
 def test_deney2_ve_deney3_sahte_hatla_calisir():
     def cevapla(soru, derinlik=2, **ek):
         return Sonuc("Esas Holding", ATIF, 1000.0 * derinlik)
-    sorular = [{"soru": "soru bir", "cevap": "Esas Holding"}, {"soru": "soru iki", "cevap": "Koç"}]
+    sorular = [{"soru": "soru bir", "gold": "Esas Holding"}, {"soru": "soru iki", "gold": "Koç"}]
     d2 = deneyler.deney2(sorular, cevapla)
     assert [r["derinlik"] for r in d2["satirlar"]] == [1, 2, 3] and d2["satirlar"][2]["ortalama_sn"] == 3.0
     d3 = deneyler.deney3(["soru bir", "soru iki"], cevapla, lambda: BellekOnbellek())
@@ -272,3 +272,16 @@ def test_http_graf_deneyler_ve_sistem():
     s = c.get("/sistem?saat=6", headers=h).json()
     assert s["telemetri"] == {"p95_ms": 1.0, "saat": 6} and "hedefler" in s
     assert _istemci().get("/graf", headers=h).status_code == 501        # graf_fn yoksa açıkça söyler
+
+
+def test_deney2_gercek_soru_dosyasiyla_calisir():
+    """Hafta 5'te test elle yazılmış sözlükle çalıştığı için deney 2'nin gerçek soru biçimini ("gold") bozuk
+    kullandığı fark edilmedi (KeyError: 'cevap'). Gerçek yükleyiciyle denenir."""
+    from src.graphrag.pipeline import Sonuc
+    from src.olcum import deneyler
+    from src.rag.vektor import sorulari_yukle
+
+    sorular = sorulari_yukle()[:2]
+    assert sorular and "gold" in sorular[0]
+    d2 = deneyler.deney2(sorular, lambda soru, derinlik=2: Sonuc(sorular[0]["gold"], [], 10.0, 1), derinlikler=(1, 2))
+    assert [r["derinlik"] for r in d2["satirlar"]] == [1, 2] and d2["satirlar"][0]["f1"] is not None

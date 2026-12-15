@@ -75,13 +75,14 @@ def hedef_ozeti(klasor: Path = Path("results")) -> dict | None:
 
 
 def deney2(sorular: list[dict], cevapla: Callable, derinlikler=(1, 2, 3)) -> dict:
-    """cevapla(soru, derinlik=d) -> Sonuc. Aynı sorular her derinlikte çalışır; F1 ve ortalama süre yazılır."""
+    """sorular: src.rag.vektor.sorulari_yukle() çıktısı ({"soru", "gold", ...}). cevapla(soru, derinlik=d) -> Sonuc.
+    Aynı sorular her derinlikte çalışır; F1 ve ortalama süre yazılır."""
     satirlar = []
     for d in derinlikler:
         f1, ms = [], []
         for s in sorular:
             sonuc = cevapla(s["soru"], derinlik=d)
-            f1.append(token_f1(sonuc.cevap, s["cevap"]))
+            f1.append(token_f1(sonuc.cevap, s["gold"]))  # sorulari_yukle() doğru cevabı "gold" anahtarında verir
             ms.append(sonuc.gecikme_ms)
         satirlar.append({"derinlik": d, "soru": len(sorular), "f1": _ort(f1), "ortalama_sn": round(sum(ms) / len(ms) / 1000, 1)})
     return {"durum": "olculdu", "satirlar": satirlar}

@@ -149,29 +149,37 @@ Ortanca 16,6 sn.
    ölçülür. Graf sayfayı bulup atıf yapmamış olabilir; yine de iki sayı arasındaki fark (14 ve 37) erişimin
    darboğaz olduğu sonucunu değiştirmeyecek kadar büyük.
 
-### Buna karşı yapılan: hibrit erişim
+### Denenen: hibrit erişim (ölçüldü, işe yaramadı)
 
-Graftan gelen aday sayfalara vektör aramasının bulduğu sayfalar eklenir (`cevapla(..., ek_sayfalar=...)`). Atıf
-doğrulama aynı kalır (alıntı kaynakta birebir bulunmak zorunda), yani uydurma atıf oranı bu yoldan da %0 kalmalıdır.
-Varsayılan **kapalı** çünkü etkisi henüz ölçülmedi (modeli çalıştıracak GPU bu geliştirme ortamında yok).
+Graftan gelen aday sayfalara vektör aramasının bulduğu sayfalar eklendi (`cevapla(..., ek_sayfalar=...)`, açma:
+`GRAPHRAG_HIBRIT=1`). 15 Aralık'ta RTX 4060'lı bilgisayarda aynı 40 soruyla ölçüldü:
 
-Ölçüm (RTX 4060'lı bilgisayar, Neo4j ve Ollama açık, vektör indeksi hazır):
+| Ölçüm | Hibrit kapalı | Hibrit açık | Vektör RAG |
+|---|---|---|---|
+| F1 | 0,443 | 0,425 | 0,509 |
+| Uydurma atıf oranı | %0,0 | %21,9 (ölçüm hatası, aşağıda) | |
+| p95 gecikme | 17,5 sn | 20,7 sn | |
 
-```bash
-python -m src.rag.cli indeks                       # bir kez, indeksi hazırlar
-python -m src.graphrag.degerlendir                 # results/graphrag.json (hibrit kapalı)
-python -m src.graphrag.degerlendir --hibrit        # results/graphrag-hibrit.json
-python -m src.olcum.run results/graphrag.json results/vektor-sonuc.json
-python -m src.olcum.run results/graphrag-hibrit.json results/vektor-sonuc.json
-```
+**Sonuç: hibrit F1'i artırmadı (−0,018), gecikmeyi artırdı. Varsayılan kapalı kalıyor.**
 
-Hibrit F1'i artırıyor ve uydurma atıf %0'da kalıyorsa `GRAPHRAG_HIBRIT=1` yapılır (`docker-compose.yml`'de ajan
-ortamı). Artırmıyorsa kapalı kalır ve sonuç bu belgeye "negatif sonuç" olarak yazılır. Hibrit açık olunca önbellek
-anahtarı değişir (`hat_etiketi`), eski cevaplar karışmaz.
+- **%21,9 uydurma atıf gerçek değil, ölçüm hatasıydı.** Atıf denetimi `results/graphrag-hibrit.json` içindeki kaynak
+  havuzuna bakıyor; havuza yalnızca test setinin 40 sayfası konmuştu. Hibrit, havuzdaki başka sayfalara atıf yapınca
+  "kaynak kaydı yok" diye uydurma sayıldı. Hat içinde her atıf zaten kaynak sayfada birebir aranıyor, bulunamayan
+  atılıyor. Düzeltme: `kaynak_metinleri()` artık `data/ham` altındaki tüm sayfaları yazıyor. Düzeltilmiş ölçüm henüz
+  yapılmadı, bu yüzden hibrit için uydurma atıf sayısını kesin söyleyemiyoruz.
+- **F1 neden artmadı (hipotez, ölçülmedi):** `pasaj_sec` aday sayfaları parçalayıp soruyla sözcük örtüşmesine göre
+  yalnızca 6 parça seçiyor. Aday havuzu büyüyünce doğru sayfanın parçası bu sıralamada geride kalıyor olabilir; yani
+  sayfa adaya girse bile modele ulaşmıyor. Erişim sorununun bir kısmı sayfa seçiminde değil, parça sıralamasında olabilir.
+- **Çıkarım:** Hata analizindeki "vektör RAG 37/40, GraphRAG 14/40" farkı yalnızca aday sayfa eksikliği değil.
+  Vektör RAG parçayı embedding benzerliğiyle sıralıyor, GraphRAG sözcük örtüşmesiyle.
+
+Ölçüm komutları (tekrarlamak için): `python -m src.graphrag.degerlendir --hibrit`, ardından
+`python -m src.olcum.run results/graphrag-hibrit.json results/vektor-sonuc.json`.
 
 ### Sıradaki iyileştirmeler (etkisi büyükten küçüğe)
 
-1. Hibrit erişimin ölçülmesi (yukarıda). Beklenen etki: erişim grubundaki 14 sorunun bir kısmı.
+1. Parça sıralamasını embedding ile yapmak: `pasaj_sec` içindeki sözcük örtüşmesi yerine vektör indeksinin benzerliği
+   (hibrit denemesinin gösterdiği olası darboğaz). Önce Sıla'nın bilgisayarında tek bayrakla denenebilir hale getirilir.
 2. Üretim grubu: iki adımlı sorularda birden çok parçadan cevap birleştirme istemi, kısa değer formatı.
 3. Çelişki tespiti (REQ-04): aynı varlık için kaynaklar farklı değer veriyorsa "Çelişkili" mührü.
 4. Gecikme: varlık bulma çağrısını modelsiz yapmak (soru başına iki model çağrısından birini kaldırır).

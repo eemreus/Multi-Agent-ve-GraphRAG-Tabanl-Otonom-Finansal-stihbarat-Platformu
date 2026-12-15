@@ -69,5 +69,5 @@ Bu dağılım bir başlangıç önerisidir, isterseniz değiştirilebilir. Önem
 | Girdi/çıktı doğrulama, sebebe göre hata yönetimi (503/504/502), zaman aşımı | Emre | `src/hatalar.py`, `tests/test_hata_yonetimi.py` |
 | Sonuçlar veritabanında (`research_sessions`, `agent_logs.error_code` sebep kodu) | Emre | `0002` migration + telemetri |
 | Hata analizi (`python -m src.olcum.hata_analizi`) ve hibrit erişim kodu | Emre | Belge bölüm 4 |
-| Hibrit erişim ölçümü ve Deney 2-3 ölçümü (GPU gerekir) | Sıla | Komutlar belge bölüm 4'te; sonuç dosyalarını commit eder |
+| Hibrit erişim ölçümü (yapıldı, F1 artmadı) ve Deney 2-3 ölçümü (GPU gerekir) | Sıla | Komutlar belge bölüm 4'te; sonuç dosyalarını commit eder |
 

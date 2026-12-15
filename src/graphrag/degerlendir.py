@@ -20,8 +20,11 @@ def sorular() -> list[dict]:
 
 
 def kaynak_metinleri() -> dict[str, str]:
-    manifest = json.loads(Path("data/test_seti/manifest.json").read_text(encoding="utf-8"))["sayfalar"]
-    return {p["id"]: next(Path("data/ham").glob(f"*/{p['id']}.txt")).read_text(encoding="utf-8") for p in manifest}
+    """Atıf denetiminde kullanılan kaynak havuzu: data/ham altındaki TÜM sayfalar. Eskiden yalnızca test setinin 40
+    sayfası vardı; hibrit erişim havuzdaki başka bir sayfaya atıf yapınca "kaynak yok" diye uydurma sayılıyor ve
+    oran %21,9 çıkıyordu (ölçüm hatası, gerçek uydurma değil)."""
+    return {p.stem: p.read_text(encoding="utf-8") for p in sorted(Path("data/ham").rglob("*.txt"))
+            if not p.name.startswith("_")}
 
 
 def sayfa_okuyucu():
