@@ -208,3 +208,28 @@ Uyarı: 10 soruluk örnek küçük, derinlik farkının gerçek olup olmadığı
 2. Üretim grubu: iki adımlı sorularda birden çok parçadan cevap birleştirme istemi, kısa değer formatı.
 3. Çelişki tespiti (REQ-04): aynı varlık için kaynaklar farklı değer veriyorsa "Çelişkili" mührü.
 4. Gecikme: varlık bulma çağrısını modelsiz yapmak (soru başına iki model çağrısından birini kaldırır).
+
+## 5. Erişim ölçümü ve gömme tabanlı pasaj seçimi
+
+Hata analizinden çıkan sonuç: darboğaz cevap üretimi değil, doğru pasaja ulaşmak. Tam değerlendirme (40 soru × ~17 sn)
+yarım saat sürdüğü için iyileştirmeleri hızlı denemek amacıyla cevap üreten modeli çağırmayan bir ölçüm eklendi:
+
+```
+python -m src.olcum.erisim --yaz results/erisim.json
+```
+
+Dört pasaj seçme stratejisini yan yana koyar: `anahtar_graf` (şimdiki yöntem), `gomme_graf` (graf aday sayfaları, gömme
+benzerliğiyle), `gomme_birlesik` (graf + vektör sayfaları, gömme benzerliğiyle) ve `vektor_k4` (baseline). Ölçütler:
+altın kaynak sayfa pasajlarda var mı (herhangi / hepsi) ve altın kanıt cümlesinin sözcüklerinin ne kadarı pasajlarda.
+
+Gömme tabanlı seçim `GRAPHRAG_PASAJ=gomme` ile açılır (varsayılan `anahtar`), tam ölçüm için
+`python -m src.graphrag.degerlendir --gomme` (sonuç `results/graphrag-gomme.json`). Ölçümde kazanç görülmeden açık hale
+getirilmez; hibrit denemesinde olduğu gibi olumsuz sonuç da rapora yazılır.
+
+## 6. Arayüzdeki grafikler
+
+"AI deneyleri" ekranı tablolara ek olarak grafik gösterir: türe göre F1 (Deney 1), derinliğe göre F1 ve süre (Deney 2),
+önbellekli ve önbelleksiz süre ve model çağrısı (Deney 3), cevapların dağılımı, doğru sayfaya ulaşma, soru bazında
+kazanan ve 40 sorunun tek tek F1 değeri (hata analizi). Hata analizi verisi `python -m src.olcum.hata_analizi --json`
+ile `results/hata-analizi.json` dosyasına yazılır; gateway yalnızca `./results` klasörünü gördüğü için arayüzün
+ihtiyacı olan her şey bu dosyadadır.

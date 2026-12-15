@@ -133,8 +133,20 @@ def oku(yol: Path = CIKTI) -> dict:
     sonuc = {"model": None, "deney1": BEKLIYOR, "deney2": BEKLIYOR, "deney3": BEKLIYOR}
     if Path(yol).exists():
         sonuc.update(json.loads(Path(yol).read_text(encoding="utf-8")))
-    sonuc["deney1"] = hazir_deney1(Path(yol).parent) if Path(yol).parent.exists() else sonuc["deney1"]
+    taze = hazir_deney1(Path(yol).parent) if Path(yol).parent.exists() else BEKLIYOR
+    if taze["durum"] != "bekliyor":  # ham sonuç dosyaları yoksa (ör. başka makine) kayıtlı deney 1 korunur
+        sonuc["deney1"] = taze
+    sonuc["hata_analizi"] = _hata_analizi(Path(yol).parent)
     return sonuc
+
+
+def _hata_analizi(klasor: Path) -> dict | None:
+    """src.olcum.hata_analizi --json çıktısı (yoksa ya da bozuksa None; sayfa yine açılır)."""
+    yol = Path(klasor) / "hata-analizi.json"
+    try:
+        return json.loads(yol.read_text(encoding="utf-8")) if yol.exists() else None
+    except (OSError, ValueError):
+        return None
 
 
 def main(argv: list[str] | None = None) -> int:

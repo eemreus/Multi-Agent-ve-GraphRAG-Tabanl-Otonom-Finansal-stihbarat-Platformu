@@ -38,7 +38,7 @@ def sayfa_okuyucu():
     return oku
 
 
-def calistir(query, generate, qs: list[dict], sayfa_metni=None, ek_sayfalar=None) -> dict:
+def calistir(query, generate, qs: list[dict], sayfa_metni=None, ek_sayfalar=None, pasaj_fn=None) -> dict:
     """Her soru ayrı denenir: tek soruda model/graf hatası olursa ölçüm durmaz, o soru "hata" alanıyla kaydedilir
     (cevabı boş sayılır, F1 0 olur) ve sonuç dosyasında görünür. Bağlantı hatasının sessizce "Kanıt yok" sayılıp
     ölçümü bozması engellenir."""
@@ -46,7 +46,7 @@ def calistir(query, generate, qs: list[dict], sayfa_metni=None, ek_sayfalar=None
     for r in qs:
         t0 = time.perf_counter()
         try:
-            s = cevapla(query, r["soru"], generate, sayfa_metni, ek_sayfalar=ek_sayfalar)
+            s = cevapla(query, r["soru"], generate, sayfa_metni, ek_sayfalar=ek_sayfalar, pasaj_fn=pasaj_fn)
             graph = {"answer": s.cevap, "latency_ms": s.gecikme_ms, "citations": s.atiflar,
                      "kanit_sayisi": s.kanit_sayisi, "atilan_atif": s.atilan_atif}
         except Exception as e:
@@ -62,20 +62,26 @@ def main(argv=None) -> int:
     ap.add_argument("--limit", type=int)
     ap.add_argument("--hibrit", action="store_true",
                     help="graf sayfalarına vektör aramasının sayfalarını ekle (sonuç results/graphrag-hibrit.json)")
+    ap.add_argument("--gomme", action="store_true",
+                    help="aday sayfa parçalarını gömme benzerliğiyle sırala (sonuç results/graphrag-gomme.json)")
     a = ap.parse_args(argv)
     model = os.getenv("OLLAMA_MODEL", "llama3.1:8b")
     gen = lambda p: ollama_generate(p, model, os.getenv("OLLAMA_URL", "http://localhost:11434"))
     _, driver = neo4j_runner(os.getenv("NEO4J_URI", "bolt://localhost:7687"), os.getenv("NEO4J_USER", "neo4j"),
                              os.getenv("NEO4J_PASSWORD", "paragoz-dev-sifre"))
-    ek_sayfalar = None
-    if a.hibrit:
+    ek_sayfalar = pasaj_fn = None
+    if a.hibrit or a.gomme:
+        from src.graphrag.pipeline import pasaj_sec_gomme
         from src.rag import vektor
         indeks = vektor.Indeks.kur(vektor.sayfalari_yukle("data/ham"))
-        ek_sayfalar = lambda soru: list(dict.fromkeys(p.source_id for p in indeks.ara(soru, 6)))
-    out = calistir(neo4j_reader(driver), gen, sorular()[: a.limit], sayfa_okuyucu(), ek_sayfalar)
+        if a.hibrit:
+            ek_sayfalar = lambda soru: list(dict.fromkeys(p.source_id for p in indeks.ara(soru, 6)))
+        if a.gomme:
+            pasaj_fn = lambda soru, adaylar: pasaj_sec_gomme(soru, adaylar, indeks.ara)
+    out = calistir(neo4j_reader(driver), gen, sorular()[: a.limit], sayfa_okuyucu(), ek_sayfalar, pasaj_fn)
     out["sources"] = kaynak_metinleri()
     Path("results").mkdir(exist_ok=True)
-    yol = "results/graphrag-hibrit.json" if a.hibrit else "results/graphrag.json"
+    yol = "results/graphrag" + ("-hibrit" if a.hibrit else "") + ("-gomme" if a.gomme else "") + ".json"
     Path(yol).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     hatali = sum(1 for q in out["questions"] if q["graph"].get("hata"))
     print(f"{len(out['questions'])} soru yazıldı: {yol}" + (f" ({hatali} soruda hata, sonuçta 'hata' alanı var)" if hatali else ""))

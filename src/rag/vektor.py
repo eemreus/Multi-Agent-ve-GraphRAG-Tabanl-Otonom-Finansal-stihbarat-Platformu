@@ -124,9 +124,12 @@ class Indeks:
             Path(onbellek).write_text(json.dumps({"model": EMBED_MODEL, "vektorler": eski}), encoding="utf-8")
         return cls(parcalar, [eski[p.anahtar] for p in parcalar], embed)
 
-    def ara(self, soru: str, k: int = TOP_K) -> list[Parca]:
+    def ara(self, soru: str, k: int = TOP_K, sayfalar: set[str] | list[str] | None = None) -> list[Parca]:
+        """En yakın k parça. sayfalar verilirse yalnızca bu sayfaların parçaları aranır (GraphRAG aday sayfaları)."""
         q = _normalle(self.embed([soru])[0])
-        skor = sorted(((_nokta(q, v), i) for i, v in enumerate(self.vektorler)), reverse=True)
+        izin = set(sayfalar) if sayfalar is not None else None
+        skor = sorted(((_nokta(q, v), i) for i, v in enumerate(self.vektorler)
+                       if izin is None or self.parcalar[i].source_id in izin), reverse=True)
         return [self.parcalar[i] for _, i in skor[:k]]
 
 

@@ -1,0 +1,364 @@
+{
+ "n": 40,
+ "gruplar": {
+  "dogru": 9,
+  "kismi": 6,
+  "sayfa_yok": 14,
+  "sayfa_var_yanlis": 11
+ },
+ "sayfa_graf": 14,
+ "sayfa_vektor": 37,
+ "yalniz_vektor_buldu": 23,
+ "yalniz_graf_atifta": 0,
+ "erisim_kacagi_vektor_buldu": 12,
+ "graf_kazandi": 7,
+ "vektor_kazandi": 15,
+ "esit": 18,
+ "uzun_gecikme": [
+  {
+   "id": "K16",
+   "ms": 362680.0
+  }
+ ],
+ "ortanca_gecikme_ms": 16602.5,
+ "f1_graf": 0.443225,
+ "f1_vektor": 0.509475,
+ "gruplar_adlari": {
+  "dogru": "Doğru (F1 = 1)",
+  "kismi": "Kısmen doğru (0,5 ≤ F1 < 1)",
+  "sayfa_yok": "Yanlış, doğru sayfa atıfta yok (erişim sorunu)",
+  "sayfa_var_yanlis": "Yanlış, doğru sayfa atıfta var (üretim sorunu)"
+ },
+ "turler": [
+  {
+   "tur": "tek",
+   "soru": 10,
+   "gruplar": {
+    "dogru": 7,
+    "kismi": 1,
+    "sayfa_yok": 0,
+    "sayfa_var_yanlis": 2
+   },
+   "f1_graf": 0.8242,
+   "f1_vektor": 0.9667
+  },
+  {
+   "tur": "iki",
+   "soru": 15,
+   "gruplar": {
+    "dogru": 2,
+    "kismi": 4,
+    "sayfa_yok": 4,
+    "sayfa_var_yanlis": 5
+   },
+   "f1_graf": 0.46086666666666665,
+   "f1_vektor": 0.48613333333333336
+  },
+  {
+   "tur": "uc",
+   "soru": 10,
+   "gruplar": {
+    "dogru": 0,
+    "kismi": 1,
+    "sayfa_yok": 5,
+    "sayfa_var_yanlis": 4
+   },
+   "f1_graf": 0.196,
+   "f1_vektor": 0.23249999999999998
+  },
+  {
+   "tur": "celiski",
+   "soru": 5,
+   "gruplar": {
+    "dogru": 0,
+    "kismi": 0,
+    "sayfa_yok": 5,
+    "sayfa_var_yanlis": 0
+   },
+   "f1_graf": 0.1228,
+   "f1_vektor": 0.219
+  }
+ ],
+ "sorular": [
+  {
+   "id": "S01",
+   "tur": "tek",
+   "f1_graf": 0.267,
+   "f1_vektor": 1.0,
+   "grup": "sayfa_var_yanlis"
+  },
+  {
+   "id": "S02",
+   "tur": "tek",
+   "f1_graf": 1.0,
+   "f1_vektor": 1.0,
+   "grup": "dogru"
+  },
+  {
+   "id": "S03",
+   "tur": "tek",
+   "f1_graf": 0.667,
+   "f1_vektor": 1.0,
+   "grup": "kismi"
+  },
+  {
+   "id": "S04",
+   "tur": "tek",
+   "f1_graf": 1.0,
+   "f1_vektor": 1.0,
+   "grup": "dogru"
+  },
+  {
+   "id": "S05",
+   "tur": "tek",
+   "f1_graf": 1.0,
+   "f1_vektor": 1.0,
+   "grup": "dogru"
+  },
+  {
+   "id": "S06",
+   "tur": "iki",
+   "f1_graf": 0.8,
+   "f1_vektor": 0.8,
+   "grup": "kismi"
+  },
+  {
+   "id": "S07",
+   "tur": "iki",
+   "f1_graf": 1.0,
+   "f1_vektor": 0.667,
+   "grup": "dogru"
+  },
+  {
+   "id": "S08",
+   "tur": "iki",
+   "f1_graf": 0.2,
+   "f1_vektor": 0.4,
+   "grup": "sayfa_yok"
+  },
+  {
+   "id": "S09",
+   "tur": "iki",
+   "f1_graf": 0.125,
+   "f1_vektor": 0.222,
+   "grup": "sayfa_var_yanlis"
+  },
+  {
+   "id": "S10",
+   "tur": "iki",
+   "f1_graf": 0.6,
+   "f1_vektor": 0.667,
+   "grup": "kismi"
+  },
+  {
+   "id": "S11",
+   "tur": "iki",
+   "f1_graf": 0.2,
+   "f1_vektor": 0.0,
+   "grup": "sayfa_var_yanlis"
+  },
+  {
+   "id": "S12",
+   "tur": "iki",
+   "f1_graf": 0.308,
+   "f1_vektor": 0.182,
+   "grup": "sayfa_var_yanlis"
+  },
+  {
+   "id": "S13",
+   "tur": "iki",
+   "f1_graf": 0.357,
+   "f1_vektor": 0.462,
+   "grup": "sayfa_yok"
+  },
+  {
+   "id": "S14",
+   "tur": "uc",
+   "f1_graf": 0.0,
+   "f1_vektor": 0.0,
+   "grup": "sayfa_yok"
+  },
+  {
+   "id": "S15",
+   "tur": "uc",
+   "f1_graf": 0.0,
+   "f1_vektor": 0.0,
+   "grup": "sayfa_yok"
+  },
+  {
+   "id": "S16",
+   "tur": "uc",
+   "f1_graf": 0.364,
+   "f1_vektor": 0.6,
+   "grup": "sayfa_yok"
+  },
+  {
+   "id": "S17",
+   "tur": "uc",
+   "f1_graf": 0.421,
+   "f1_vektor": 0.261,
+   "grup": "sayfa_var_yanlis"
+  },
+  {
+   "id": "S18",
+   "tur": "uc",
+   "f1_graf": 0.0,
+   "f1_vektor": 0.0,
+   "grup": "sayfa_var_yanlis"
+  },
+  {
+   "id": "S19",
+   "tur": "celiski",
+   "f1_graf": 0.08,
+   "f1_vektor": 0.118,
+   "grup": "sayfa_yok"
+  },
+  {
+   "id": "S20",
+   "tur": "celiski",
+   "f1_graf": 0.0,
+   "f1_vektor": 0.125,
+   "grup": "sayfa_yok"
+  },
+  {
+   "id": "K01",
+   "tur": "tek",
+   "f1_graf": 1.0,
+   "f1_vektor": 1.0,
+   "grup": "dogru"
+  },
+  {
+   "id": "K02",
+   "tur": "tek",
+   "f1_graf": 1.0,
+   "f1_vektor": 1.0,
+   "grup": "dogru"
+  },
+  {
+   "id": "K03",
+   "tur": "tek",
+   "f1_graf": 1.0,
+   "f1_vektor": 1.0,
+   "grup": "dogru"
+  },
+  {
+   "id": "K04",
+   "tur": "tek",
+   "f1_graf": 1.0,
+   "f1_vektor": 1.0,
+   "grup": "dogru"
+  },
+  {
+   "id": "K05",
+   "tur": "tek",
+   "f1_graf": 0.308,
+   "f1_vektor": 0.667,
+   "grup": "sayfa_var_yanlis"
+  },
+  {
+   "id": "K06",
+   "tur": "iki",
+   "f1_graf": 0.375,
+   "f1_vektor": 0.667,
+   "grup": "sayfa_yok"
+  },
+  {
+   "id": "K07",
+   "tur": "iki",
+   "f1_graf": 1.0,
+   "f1_vektor": 1.0,
+   "grup": "dogru"
+  },
+  {
+   "id": "K08",
+   "tur": "iki",
+   "f1_graf": 0.333,
+   "f1_vektor": 1.0,
+   "grup": "sayfa_yok"
+  },
+  {
+   "id": "K09",
+   "tur": "iki",
+   "f1_graf": 0.171,
+   "f1_vektor": 0.222,
+   "grup": "sayfa_var_yanlis"
+  },
+  {
+   "id": "K10",
+   "tur": "iki",
+   "f1_graf": 0.6,
+   "f1_vektor": 0.364,
+   "grup": "kismi"
+  },
+  {
+   "id": "K11",
+   "tur": "iki",
+   "f1_graf": 0.261,
+   "f1_vektor": 0.222,
+   "grup": "sayfa_var_yanlis"
+  },
+  {
+   "id": "K12",
+   "tur": "iki",
+   "f1_graf": 0.583,
+   "f1_vektor": 0.417,
+   "grup": "kismi"
+  },
+  {
+   "id": "K13",
+   "tur": "uc",
+   "f1_graf": 0.0,
+   "f1_vektor": 0.0,
+   "grup": "sayfa_yok"
+  },
+  {
+   "id": "K14",
+   "tur": "uc",
+   "f1_graf": 0.308,
+   "f1_vektor": 0.267,
+   "grup": "sayfa_yok"
+  },
+  {
+   "id": "K15",
+   "tur": "uc",
+   "f1_graf": 0.0,
+   "f1_vektor": 0.303,
+   "grup": "sayfa_var_yanlis"
+  },
+  {
+   "id": "K16",
+   "tur": "uc",
+   "f1_graf": 0.6,
+   "f1_vektor": 0.323,
+   "grup": "kismi"
+  },
+  {
+   "id": "K17",
+   "tur": "uc",
+   "f1_graf": 0.267,
+   "f1_vektor": 0.571,
+   "grup": "sayfa_var_yanlis"
+  },
+  {
+   "id": "K18",
+   "tur": "celiski",
+   "f1_graf": 0.258,
+   "f1_vektor": 0.258,
+   "grup": "sayfa_yok"
+  },
+  {
+   "id": "K19",
+   "tur": "celiski",
+   "f1_graf": 0.0,
+   "f1_vektor": 0.318,
+   "grup": "sayfa_yok"
+  },
+  {
+   "id": "K20",
+   "tur": "celiski",
+   "f1_graf": 0.276,
+   "f1_vektor": 0.276,
+   "grup": "sayfa_yok"
+  }
+ ]
+}

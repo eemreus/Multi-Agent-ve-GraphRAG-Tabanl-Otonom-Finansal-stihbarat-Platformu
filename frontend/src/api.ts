@@ -92,7 +92,7 @@ export const api = {
     istek<Arastirma>(`/arastirmalar/${encodeURIComponent(id)}`, { yontem: "PATCH", govde: alanlar }),
   sil: (id: string) => istek<void>(`/arastirmalar/${encodeURIComponent(id)}`, { yontem: "DELETE" }),
   graf: (ara: string, derinlik: number) =>
-    istek<Graf>(`/graf?ara=${encodeURIComponent(ara)}&derinlik=${derinlik}&sinir=120`),
+    istek<Graf>(`/graf?ara=${encodeURIComponent(ara)}&derinlik=${derinlik}&sinir=200`),
   deneyler: () => istek<Deneyler>("/deneyler"),
   sistem: () => istek<Sistem>("/sistem"),
 };

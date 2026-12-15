@@ -83,12 +83,30 @@ export interface Deney3Satir {
   model_cagrisi: number;
 }
 
+export interface HataAnalizi {
+  n: number;
+  gruplar: Record<"dogru" | "kismi" | "sayfa_yok" | "sayfa_var_yanlis", number>;
+  sayfa_graf: number;
+  sayfa_vektor: number;
+  yalniz_vektor_buldu: number;
+  yalniz_graf_atifta: number;
+  graf_kazandi: number;
+  vektor_kazandi: number;
+  esit: number;
+  f1_graf: number;
+  f1_vektor: number;
+  ortanca_gecikme_ms: number;
+  turler: { tur: string; soru: number; f1_graf: number; f1_vektor: number }[];
+  sorular: { id: string; tur: string; f1_graf: number; f1_vektor: number; grup: string }[];
+}
+
 export interface Deneyler {
   model: string | null;
   soru_sayisi?: number;
   deney1: { durum: "olculdu" | "bekliyor"; satirlar: Deney1Satir[] };
   deney2: { durum: "olculdu" | "bekliyor"; satirlar: Deney2Satir[] };
   deney3: { durum: "olculdu" | "bekliyor"; satirlar: Deney3Satir[] };
+  hata_analizi?: HataAnalizi | null;
 }
 
 export interface TelemetriOzet {
@@ -115,6 +133,7 @@ export interface Bilesenler {
   graf?: Bilesen;
   ajan?: Bilesen;
   hibrit?: boolean;
+  gomme?: boolean;
 }
 
 export interface Sistem {

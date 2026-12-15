@@ -117,11 +117,46 @@ def rapor(satirlar: list[dict]) -> str:
     return "\n".join(cikti) + "\n"
 
 
+def tur_ozeti(satirlar: list[dict]) -> list[dict]:
+    """Soru türü başına grup sayıları ve ortalama F1 (arayüz grafikleri için)."""
+    tur = defaultdict(list)
+    for s in satirlar:
+        tur[s["tur"]].append(s)
+    out = []
+    for t in ("tek", "iki", "uc", "celiski"):
+        g = tur.get(t, [])
+        if g:
+            c = Counter(s["grup"] for s in g)
+            out.append({"tur": t, "soru": len(g), "gruplar": {k: c.get(k, 0) for k in GRUPLAR},
+                        "f1_graf": statistics.mean(s["f1_graf"] for s in g),
+                        "f1_vektor": statistics.mean(s["f1_vektor"] for s in g)})
+    return out
+
+
+def json_ozeti(satirlar: list[dict]) -> dict:
+    """Gateway yalnızca ./results klasörünü görür; arayüzün ihtiyacı olan her şey tek dosyada toplanır."""
+    o = ozet(satirlar)
+    o["uzun_gecikme"] = [{"id": i, "ms": ms} for i, ms in o["uzun_gecikme"]]
+    o["gruplar_adlari"] = GRUPLAR
+    o["turler"] = tur_ozeti(satirlar)
+    o["sorular"] = [{"id": s["id"], "tur": s["tur"], "f1_graf": s["f1_graf"], "f1_vektor": s["f1_vektor"],
+                     "grup": s["grup"]} for s in satirlar]
+    return o
+
+
+JSON_YOLU = Path("results/hata-analizi.json")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--yaz", help="Markdown çıktıyı bu dosyaya yaz")
+    ap.add_argument("--json", action="store_true", help=f"arayüz için {JSON_YOLU} dosyasını da yaz")
     a = ap.parse_args(argv)
-    metin = rapor(oku())
+    satirlar = oku()
+    if a.json:
+        JSON_YOLU.write_text(json.dumps(json_ozeti(satirlar), ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"yazıldı: {JSON_YOLU}")
+    metin = rapor(satirlar)
     if a.yaz:
         Path(a.yaz).write_text(metin, encoding="utf-8")
         print(f"yazıldı: {a.yaz}")

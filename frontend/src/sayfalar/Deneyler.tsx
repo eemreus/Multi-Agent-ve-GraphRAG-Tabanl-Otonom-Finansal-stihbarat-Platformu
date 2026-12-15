@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 
 import { api } from "../api";
+import { CubukGrafik, RENKLER, YatayCubuk, YigmaCubuk } from "../bilesenler/Grafik";
 import { Hata, Yukleniyor, sayi } from "../bilesenler/ortak";
+import type { HataAnalizi } from "../tipler";
 import { useYukle } from "../yukle";
 
 function Bekliyor({ komut }: { komut: string }) {
@@ -21,6 +23,63 @@ function Kart({ baslik, aciklama, children }: { baslik: string; aciklama: string
       </p>
       {children}
     </section>
+  );
+}
+
+function HataAnaliziKarti({ h }: { h: HataAnalizi | null }) {
+  if (!h) {
+    return (
+      <Kart baslik="Hata analizi · 40 sorunun dökümü" aciklama="Yanlış cevapların sebebi: doğru sayfaya ulaşılamadı mı, ulaşıp yanlış mı yazıldı?">
+        <Bekliyor komut="python -m src.olcum.hata_analizi --json" />
+      </Kart>
+    );
+  }
+  const g = h.gruplar;
+  return (
+    <Kart
+      baslik="Hata analizi · 40 sorunun dökümü"
+      aciklama="Yanlış cevapların sebebi: doğru sayfaya ulaşılamadı mı (erişim), ulaşıp yanlış mı yazıldı (üretim)?"
+    >
+      <YigmaCubuk
+        baslik={`GraphRAG cevaplarının dağılımı (${h.n} soru)`}
+        parcalar={[
+          { ad: "Doğru", deger: g.dogru, renk: RENKLER.yesil },
+          { ad: "Kısmen doğru", deger: g.kismi, renk: RENKLER.vektor },
+          { ad: "Yanlış · doğru sayfa atıfta yok (erişim sorunu)", deger: g.sayfa_yok, renk: RENKLER.kirmizi },
+          { ad: "Yanlış · doğru sayfa atıfta var (üretim sorunu)", deger: g.sayfa_var_yanlis, renk: RENKLER.gri },
+        ]}
+      />
+      <div className="grafik-ikili">
+        <YatayCubuk
+          baslik="Doğru kaynak sayfaya ulaşan soru sayısı"
+          ust={h.n}
+          satirlar={[
+            { ad: "Vektör RAG (ilk 3 parça)", deger: h.sayfa_vektor, renk: RENKLER.vektor },
+            { ad: "GraphRAG (atıflarda)", deger: h.sayfa_graf, renk: RENKLER.graf },
+          ]}
+        />
+        <YatayCubuk
+          baslik="Soru bazında kim daha iyi (F1 farkı > 0,05)"
+          ust={h.n}
+          satirlar={[
+            { ad: "GraphRAG", deger: h.graf_kazandi, renk: RENKLER.graf },
+            { ad: "Vektör RAG", deger: h.vektor_kazandi, renk: RENKLER.vektor },
+            { ad: "Eşit", deger: h.esit, renk: RENKLER.gri },
+          ]}
+        />
+      </div>
+      <CubukGrafik
+        baslik="Her sorunun F1 değeri (S: Sıla’nın soruları, K: Emre’nin soruları)"
+        dar
+        etiketler={h.sorular.map((s) => s.id)}
+        seriler={[
+          { ad: "GraphRAG", renk: RENKLER.graf, degerler: h.sorular.map((s) => s.f1_graf) },
+          { ad: "Vektör RAG", renk: RENKLER.vektor, degerler: h.sorular.map((s) => s.f1_vektor) },
+        ]}
+        ust={1}
+        yukseklik={200}
+      />
+    </Kart>
   );
 }
 
@@ -44,6 +103,16 @@ export function Deneyler() {
         {veri.deney1.durum === "bekliyor" ? (
           <Bekliyor komut="python -m src.olcum.run" />
         ) : (
+          <>
+          <CubukGrafik
+            baslik="Soru türüne göre ortalama F1"
+            etiketler={veri.deney1.satirlar.map((s) => s.tur)}
+            seriler={[
+              { ad: "GraphRAG", renk: RENKLER.graf, degerler: veri.deney1.satirlar.map((s) => s.graphrag) },
+              { ad: "Vektör RAG", renk: RENKLER.vektor, degerler: veri.deney1.satirlar.map((s) => s.vektor) },
+            ]}
+            ust={1}
+          />
           <table>
             <thead>
               <tr>
@@ -70,6 +139,7 @@ export function Deneyler() {
               ))}
             </tbody>
           </table>
+          </>
         )}
       </Kart>
 
@@ -77,6 +147,22 @@ export function Deneyler() {
         {veri.deney2.durum === "bekliyor" ? (
           <Bekliyor komut={sinir} />
         ) : (
+          <>
+          <div className="grafik-ikili">
+            <CubukGrafik
+              baslik="Derinliğe göre ortalama F1"
+              etiketler={veri.deney2.satirlar.map((s) => `Derinlik ${s.derinlik}`)}
+              seriler={[{ ad: "F1", renk: RENKLER.graf, degerler: veri.deney2.satirlar.map((s) => s.f1) }]}
+              ust={1}
+            />
+            <CubukGrafik
+              baslik="Derinliğe göre ortalama süre (sn)"
+              etiketler={veri.deney2.satirlar.map((s) => `Derinlik ${s.derinlik}`)}
+              seriler={[{ ad: "Süre", renk: RENKLER.vektor, degerler: veri.deney2.satirlar.map((s) => s.ortalama_sn) }]}
+              ondalik={1}
+              birim=" sn"
+            />
+          </div>
           <table>
             <thead>
               <tr>
@@ -97,6 +183,7 @@ export function Deneyler() {
               ))}
             </tbody>
           </table>
+          </>
         )}
       </Kart>
 
@@ -104,6 +191,22 @@ export function Deneyler() {
         {veri.deney3.durum === "bekliyor" ? (
           <Bekliyor komut={sinir} />
         ) : (
+          <>
+          <div className="grafik-ikili">
+            <CubukGrafik
+              baslik="Ortalama süre (sn)"
+              etiketler={veri.deney3.satirlar.map((s) => s.durum.replace(" (ikinci sorgu)", ""))}
+              seriler={[{ ad: "Süre", renk: RENKLER.vektor, degerler: veri.deney3.satirlar.map((s) => s.ortalama_sn) }]}
+              ondalik={1}
+              birim=" sn"
+            />
+            <CubukGrafik
+              baslik="Modele giden çağrı sayısı"
+              etiketler={veri.deney3.satirlar.map((s) => s.durum.replace(" (ikinci sorgu)", ""))}
+              seriler={[{ ad: "Çağrı", renk: RENKLER.graf, degerler: veri.deney3.satirlar.map((s) => s.model_cagrisi) }]}
+              ondalik={0}
+            />
+          </div>
           <table>
             <thead>
               <tr>
@@ -122,8 +225,11 @@ export function Deneyler() {
               ))}
             </tbody>
           </table>
+          </>
         )}
       </Kart>
+
+      <HataAnaliziKarti h={veri.hata_analizi ?? null} />
     </>
   );
 }

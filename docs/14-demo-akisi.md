@@ -88,3 +88,25 @@ Yedek planlar:
 - **Model yavaşsa:** bekleme ekranı geçen süreyi gösterir. 60 saniyeyi geçerse önceden kaydedilmiş bir araştırmayı "Araştırmalarım"dan aç ve cevap ekranını oradan anlat.
 - **API'ye ulaşılamıyor hatası:** `docker compose ps` ile gateway'in ayakta olduğunu kontrol et, hata ekranında "Tekrar dene".
 - **Beklenen sorular:** F1 hedefi neden karşılanmadı? (`docs/11-hafta3-olcum.md`: sorular rakam/tarih ağırlıklı, graf doğru sayfaya ulaşmayı sağlıyor ama cevabı vektör RAG daha iyi çıkarıyor.) Uydurma atıf nasıl %0? (atıf sayfa metninde doğrulanamazsa elenir.)
+
+# Hafta 6 demo akışı (hocaya, 6–7 dakika)
+
+Bu hafta eklenenler: model servis olarak bağlı ve sağlık kontrolü, girdi doğrulama ve hata kodları, sonuçlar veritabanında,
+hata analizi, **grafikli deney ekranı**. Hazırlık yukarıdaki Hafta 5 listesiyle aynıdır, ek olarak `git pull` ve
+`results/` içindeki dosyaların güncel olması gerekir.
+
+| Süre | Ekran | Ne söylenir / gösterilir |
+|---|---|---|
+| 0:00–0:45 | Sistem ve ölçüm | "Bileşenler" kartı: Ollama, Neo4j, hibrit erişim durumu. Model ayrı bir servis, arayüz onun durumunu canlı gösteriyor. Hedef tablosu: uydurma atıf %0 (hedef <%5), F1 farkı −%13 (hedef ≥ +%20, **karşılanmadı**), p95 ≈ 17 sn (hedef <2,5 sn, **karşılanmadı**). |
+| 0:45–2:15 | Yeni soru | Pegasus sorusu: %52,81, "Yüksek" güven mührü, atıf alıntısı. Alıntı kaynak sayfada birebir geçmiyorsa cevaptan elenir. |
+| 2:15–3:00 | Hata yönetimi (isteğe bağlı canlı) | `docker stop paragoz-graphrag-agent`, soru sor: arayüz "ajan servisine ulaşılamadı" der, hata kodu 502 ve açıklama görünür; `docker start paragoz-graphrag-agent`. Boş soru ve çok uzun soru 422 döner. |
+| 3:00–3:45 | Araştırmalarım | Cevaplar PostgreSQL'e kaydedilir (CRUD). Sayfa yenilenince kayıt geri gelir. |
+| 3:45–4:45 | Bilgi grafiği | Düğüm = şirket/kişi/kuruluş, kenar = ilişki, kenara tıklayınca kanıt cümlesi. Derinlik = "kaç adım komşuluğa bak". Grafın büyüklüğünü söyle (tam korpus işlenmişse kaç düğüm olduğunu ekrandan oku). |
+| 4:45–6:30 | AI deneyleri | Yukarıdan aşağı grafikler: Deney 1 (türe göre F1: vektör RAG her türde önde), Deney 2 (derinlik 1 → 2 F1 0,57 → 0,67; 3 aynı), Deney 3 (önbellek: 9,9 sn → 1,4 sn, model çağrısı 10 → 2), **Hata analizi**: 40 sorunun 14'ünde doğru sayfaya hiç ulaşılamadı, vektör RAG 37/40, GraphRAG 14/40. Sonuç: darboğaz cevap üretimi değil **erişim**. |
+| 6:30–7:00 | Kapanış | Dürüst özet: uydurma atıf hedefi tutuyor, F1 ve gecikme hedefleri tutmuyor, sebebi ölçüldü. Sıradaki iş: gömme tabanlı pasaj seçimi (`GRAPHRAG_PASAJ=gomme`) ve tam korpusla graf. |
+
+Beklenen sorular:
+
+- **"Bu grafik pasta grafiği mi?"** Hayır: gruplu çubuk grafik. Bağımlılık eklemeden elle SVG olarak çiziyoruz (`frontend/src/bilesenler/Grafik.tsx`). Cevapların dağılımı için pasta yerine yığılmış yatay çubuk kullandık, çünkü parçaların sayısı okunaklı kalıyor.
+- **"Neden F1 hedefi tutmadı?"** Hata analizi: yanlışların çoğu (14/40) doğru sayfaya ulaşılamadığından. Yerel 8B model ve anahtar sözcüklü pasaj seçimi darboğaz. Bunu `python -m src.olcum.erisim` ile cevap üretmeden de ölçüyoruz.
+- **"Hibrit denediniz mi?"** Evet, F1 0,425 ile daha kötü çıktı (docs/15), bu yüzden kapalı; ölçümü olumsuz sonuç olarak raporladık.

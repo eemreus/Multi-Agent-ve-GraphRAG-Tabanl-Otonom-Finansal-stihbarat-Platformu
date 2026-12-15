@@ -307,3 +307,25 @@ def test_atif_kaynak_havuzu_butun_sayfalari_kapsar():
     if len(ham) <= 40:
         pytest.skip("Ham sayfa metinleri telif nedeniyle repoda yok (yalnızca Sıla'nın bilgisayarında)")
     assert len(havuz) == len(ham) and set(havuz) == set(ham)
+
+
+def test_hata_analizi_json_ozeti_ve_deneyler_okuma(tmp_path):
+    from src.olcum import deneyler, hata_analizi as h
+    satirlar = [{"id": "S01", "tur": "tek", "f1_graf": 1.0, "f1_vektor": 0.5, "sayfa_graf": True,
+                 "sayfa_vektor": True, "gecikme_ms": 1000.0, "grup": "dogru"},
+                {"id": "K01", "tur": "celiski", "f1_graf": 0.1, "f1_vektor": 0.4, "sayfa_graf": False,
+                 "sayfa_vektor": True, "gecikme_ms": 70000.0, "grup": "sayfa_yok"}]
+    o = h.json_ozeti(satirlar)
+    assert o["n"] == 2 and o["gruplar"]["sayfa_yok"] == 1 and o["uzun_gecikme"] == [{"id": "K01", "ms": 70000.0}]
+    assert [s["id"] for s in o["sorular"]] == ["S01", "K01"] and len(o["turler"]) == 2
+    (tmp_path / "hata-analizi.json").write_text(json.dumps(o), encoding="utf-8")
+    assert deneyler.oku(tmp_path / "deneyler.json")["hata_analizi"]["n"] == 2
+    (tmp_path / "hata-analizi.json").write_text("{bozuk", encoding="utf-8")
+    assert deneyler.oku(tmp_path / "deneyler.json")["hata_analizi"] is None
+
+
+def test_kayitli_deney1_ham_dosya_yokken_korunur(tmp_path):
+    from src.olcum import deneyler
+    kayit = {"deney1": {"durum": "olculdu", "satirlar": [{"tur": "x"}]}}
+    (tmp_path / "deneyler.json").write_text(json.dumps(kayit), encoding="utf-8")
+    assert deneyler.oku(tmp_path / "deneyler.json")["deney1"]["durum"] == "olculdu"

@@ -247,10 +247,17 @@ def pasaj_sec(soru: str, sayfalar: list[str], sayfa_metni: Callable[[str], str |
     return [parcalar[i] for i in sirali if skor[i] > 0]
 
 
+def pasaj_sec_gomme(soru: str, sayfalar: list[str], ara: Callable[..., list], n: int = 6) -> list[tuple[str, str]]:
+    """Aday sayfaların parçalarını anlamsal (gömme) benzerliğe göre sıralar. ara(soru, k, sayfalar) -> Parca listesi
+    (src.rag.vektor.Indeks.ara). Anahtar sözcük yönteminin kaçırdığı eş anlamlı ifadeleri yakalamak için."""
+    return [(p.source_id, p.text) for p in ara(soru, n, sayfalar)] if sayfalar else []
+
+
 def cevapla(query: Callable, soru: str, generate: Callable[[str], str],
             sayfa_metni: Callable[[str], str | None] | None = None,
             derinlik: int = VARSAYILAN_DERINLIK,
-            ek_sayfalar: Callable[[str], list[str]] | None = None) -> Sonuc:
+            ek_sayfalar: Callable[[str], list[str]] | None = None,
+            pasaj_fn: Callable[[str, list[str]], list[tuple[str, str]]] | None = None) -> Sonuc:
     """ek_sayfalar(soru) -> sayfa kimlikleri: hibrit erişim. Graftan gelen aday sayfalara vektör aramasının
     bulduğu sayfalar eklenir (hata analizi: vektör RAG doğru sayfayı 37/40, graf atıfları 14/40 soruda içeriyor)."""
     t0 = time.perf_counter()
@@ -259,7 +266,9 @@ def cevapla(query: Callable, soru: str, generate: Callable[[str], str],
     adaylar = sayfa_adaylari(query, ids, derinlik=derinlik) if ids else []
     if ek_sayfalar:
         adaylar += [x for x in ek_sayfalar(soru) if x not in adaylar]
-    pasajlar = pasaj_sec(soru, adaylar, sayfa_metni) if (sayfa_metni and adaylar) else []
+    # pasaj_fn: parça sıralamasını değiştirir (varsayılan: anahtar sözcük örtüşmesi; "gömme": vektör benzerliği)
+    pasajlar = (pasaj_fn(soru, adaylar) if pasaj_fn else pasaj_sec(soru, adaylar, sayfa_metni)) \
+        if (sayfa_metni and adaylar) else []
     if not satirlar and not pasajlar:
         return Sonuc(KANIT_YOK, [], (time.perf_counter() - t0) * 1000, 0, adlar)
     pasaj_metni = "\n\n".join(f"[{sid}] {t}" for sid, t in pasajlar) or "(yok)"

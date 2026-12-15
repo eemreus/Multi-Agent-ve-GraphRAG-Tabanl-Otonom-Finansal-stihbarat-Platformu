@@ -69,6 +69,10 @@ export function Sistem() {
                     <td>Hibrit erişim (graf + vektör)</td>
                     <td>{veri.bilesenler.hibrit ? "Açık" : "Kapalı (GRAPHRAG_HIBRIT=1 ile açılır)"}</td>
                   </tr>
+                  <tr>
+                    <td>Pasaj sıralama</td>
+                    <td>{veri.bilesenler.gomme ? "Gömme benzerliği" : "Anahtar sözcük (GRAPHRAG_PASAJ=gomme ile gömme)"}</td>
+                  </tr>
                 </>
               )}
             </tbody>

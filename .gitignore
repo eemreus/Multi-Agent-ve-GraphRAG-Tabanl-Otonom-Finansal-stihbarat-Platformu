@@ -231,3 +231,5 @@ data/cikarim/
 results/graphrag.json
 results/vektor-indeks.json
 results/graphrag-hibrit.json
+results/graphrag-gomme.json
+results/graphrag-hibrit-gomme.json
