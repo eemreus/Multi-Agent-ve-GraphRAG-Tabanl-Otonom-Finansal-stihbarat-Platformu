@@ -39,10 +39,13 @@ function durumMesaji(durum: number, detay: string): string {
       return "Çok fazla istek gönderildi. Bir dakika bekleyip tekrar dene.";
     case 501:
       return "Bu özellik şu an açık değil. Sistem mikro servis modunda (docker compose) çalışmalı.";
+    // 502/503/504: gateway sebebi söyler (Ollama mı, Neo4j mi, zaman aşımı mı); mesaj kullanıcıya güvenli, ham hata değil.
     case 502:
-      return "Ajan servisine ulaşılamadı. Ollama ve graphrag-agent çalışıyor mu? Servisleri başlatıp tekrar dene.";
+      return detay || "Ajan servisine ulaşılamadı. Ollama ve graphrag-agent çalışıyor mu? Servisleri başlatıp tekrar dene.";
+    case 503:
+      return detay || "Model servisi (Ollama) ya da graf veritabanı (Neo4j) çalışmıyor. Servisleri başlatıp tekrar dene.";
     case 504:
-      return "Model zamanında cevap vermedi. Biraz bekleyip tekrar dene.";
+      return detay || "Model zamanında cevap vermedi. Biraz bekleyip tekrar dene.";
     default:
       return `Beklenmeyen hata (${durum}). Biraz sonra tekrar dene.`;
   }

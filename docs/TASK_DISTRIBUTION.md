@@ -60,3 +60,14 @@ Bu dağılım bir başlangıç önerisidir, isterseniz değiştirilebilir. Önem
 | Backend uçları ve `research_sessions` geçmiş alanları (`0002` migration) | Emre | Sıla |
 | 3 yapay zeka deneyi: GraphRAG/vektör RAG, graf derinliği 1–3, önbellek kapalı/açık (`src/olcum/deneyler.py`) | Emre (kod), Sıla (ölçümü kendi bilgisayarında çalıştırır) | Karşılıklı |
 | Canlı ara demo akışı ([14-demo-akisi.md](14-demo-akisi.md)) | Emre + Sıla | Karşılıklı |
+
+## Hafta 6: AI Entegrasyonu
+
+| Görev | Sorumlu | Not |
+|-------|---------|-----|
+| Model servis olarak bağlı, hazırlık denetimi (`/hazir`, Sistem sayfası) | Emre | [15-ai-entegrasyonu.md](15-ai-entegrasyonu.md) |
+| Girdi/çıktı doğrulama, sebebe göre hata yönetimi (503/504/502), zaman aşımı | Emre | `src/hatalar.py`, `tests/test_hata_yonetimi.py` |
+| Sonuçlar veritabanında (`research_sessions`, `agent_logs.error_code` sebep kodu) | Emre | `0002` migration + telemetri |
+| Hata analizi (`python -m src.olcum.hata_analizi`) ve hibrit erişim kodu | Emre | Belge bölüm 4 |
+| Hibrit erişim ölçümü ve Deney 2-3 ölçümü (GPU gerekir) | Sıla | Komutlar belge bölüm 4'te; sonuç dosyalarını commit eder |
+

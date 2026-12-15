@@ -1,8 +1,25 @@
 import { api } from "../api";
 import { Hata, Yukleniyor, sn } from "../bilesenler/ortak";
+import type { Bilesen } from "../tipler";
 import { useYukle } from "../yukle";
 
 const kisa = (n: number) => n.toLocaleString("tr-TR");
+
+const SEBEP: Record<string, string> = {
+  model_servisi_yok: "Ollama'ya ulaşılamıyor",
+  model_zaman_asimi: "Ollama zamanında cevap vermedi",
+  graf_veritabani_yok: "Neo4j'ye ulaşılamıyor",
+  ajan_yok: "Ajan servisine ulaşılamıyor",
+  ajan_zaman_asimi: "Ajan servisi zamanında cevap vermedi",
+};
+
+/** Bir bileşenin durumunu tek satırda söyler: çalışıyor mu, değilse sebebi ve ne yapılacağı. */
+function durumMetni(b: Bilesen | undefined, ad: string): { metin: string; iyi: boolean } {
+  if (!b) return { metin: "Bilgi yok", iyi: false };
+  if (b.durum === "ok") return { metin: ad === "Model" && b.model ? `Çalışıyor (${b.model} yüklü)` : "Çalışıyor", iyi: true };
+  if (b.durum === "model_yok") return { metin: `Ollama açık ama ${b.model ?? "model"} yüklü değil. "ollama pull" ile indir.`, iyi: false };
+  return { metin: (b.kod && SEBEP[b.kod]) || b.mesaj || "Çalışmıyor", iyi: false };
+}
 
 export function Sistem() {
   const { veri, hata, yukleniyor, tekrar } = useYukle(() => api.sistem(), []);
@@ -23,6 +40,41 @@ export function Sistem() {
           Yenile
         </button>
       </div>
+
+      {veri.bilesenler && (
+        <section className="kart">
+          <h3>Bileşenler</h3>
+          <table>
+            <tbody>
+              {veri.bilesenler.ajan ? (
+                <tr>
+                  <td>Ajan servisi</td>
+                  <td className="kotu">{durumMetni(veri.bilesenler.ajan, "Ajan").metin}</td>
+                </tr>
+              ) : (
+                <>
+                  <tr>
+                    <td>Model servisi (Ollama)</td>
+                    <td className={durumMetni(veri.bilesenler.model, "Model").iyi ? "iyi" : "kotu"}>
+                      {durumMetni(veri.bilesenler.model, "Model").metin}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Graf veritabanı (Neo4j)</td>
+                    <td className={durumMetni(veri.bilesenler.graf, "Graf").iyi ? "iyi" : "kotu"}>
+                      {durumMetni(veri.bilesenler.graf, "Graf").metin}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Hibrit erişim (graf + vektör)</td>
+                    <td>{veri.bilesenler.hibrit ? "Açık" : "Kapalı (GRAPHRAG_HIBRIT=1 ile açılır)"}</td>
+                  </tr>
+                </>
+              )}
+            </tbody>
+          </table>
+        </section>
+      )}
 
       {t ? (
         <div className="kutular">

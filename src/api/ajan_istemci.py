@@ -6,14 +6,20 @@ import os
 import httpx
 
 from src.graphrag.pipeline import Sonuc
+from src.hatalar import KODLAR
 
 
 class AjanHatasi(RuntimeError):
-    """Ajan servisine ulaşılamadı ya da hata döndürdü."""
+    """Ajan servisine ulaşılamadı ya da hata döndürdü. `kod`: src.hatalar.KODLAR anahtarı (hata sebebi)."""
+
+    def __init__(self, mesaj: str, kod: str = "ajan_yok"):
+        super().__init__(mesaj)
+        self.kod = kod
 
 
 class AjanZamanAsimi(AjanHatasi):
-    pass
+    def __init__(self, mesaj: str = "Ajan servisi zamanında cevap vermedi."):
+        super().__init__(mesaj, "ajan_zaman_asimi")
 
 
 class AjanIstemcisi:
@@ -29,7 +35,14 @@ class AjanIstemcisi:
         except httpx.HTTPError as e:
             raise AjanHatasi("Ajan servisine ulaşılamadı.") from e
         if r.status_code != 200:
-            raise AjanHatasi(f"Ajan servisi {r.status_code} döndürdü.")
+            kod, mesaj = None, f"Ajan servisi {r.status_code} döndürdü."
+            try:  # ajan, hatayı {"detail": {"kod", "mesaj"}} olarak bildirir
+                d = r.json().get("detail")
+                if isinstance(d, dict) and d.get("kod") in KODLAR:
+                    kod, mesaj = d["kod"], str(d.get("mesaj") or mesaj)
+            except (ValueError, AttributeError):
+                pass
+            raise AjanHatasi(mesaj, kod or "ajan_yok")
         return r.json()
 
     def __call__(self, soru: str, derinlik: int | None = None, yontem: str = "graphrag") -> Sonuc:
@@ -43,6 +56,10 @@ class AjanIstemcisi:
     def graf(self, ara: str = "", derinlik: int = 1, sinir: int = 80) -> dict:
         """Bilgi grafiğinden düğüm ve ilişkiler ({"dugumler": [...], "iliskiler": [...]})."""
         return self._istek("GET", "/graf", params={"ara": ara, "derinlik": derinlik, "sinir": sinir})
+
+    def hazir(self) -> dict:
+        """Ajanın bileşen durumu: {"model": {...}, "graf": {...}}. Ajana ulaşılamazsa AjanHatasi fırlar."""
+        return self._istek("GET", "/hazir")
 
     @classmethod
     def ortamdan(cls) -> "AjanIstemcisi | None":

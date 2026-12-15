@@ -101,9 +101,26 @@ export interface TelemetriOzet {
   toplam_cikti_token: number;
 }
 
+export interface Bilesen {
+  durum: "ok" | "hata" | "model_yok";
+  model?: string;
+  yuklu?: boolean;
+  kod?: string;
+  mesaj?: string;
+}
+
+/** GET /sistem içindeki bileşen durumu. Ajana ulaşılamazsa yalnızca `ajan` dolu gelir. */
+export interface Bilesenler {
+  model?: Bilesen;
+  graf?: Bilesen;
+  ajan?: Bilesen;
+  hibrit?: boolean;
+}
+
 export interface Sistem {
   durum: string;
   saat: number;
   telemetri: TelemetriOzet | null;
+  bilesenler?: Bilesenler | null;
   hedefler: { soru_sayisi: number; olcutler: { ad: string; olculen: string; hedef: string; karsilandi: boolean }[] } | null;
 }

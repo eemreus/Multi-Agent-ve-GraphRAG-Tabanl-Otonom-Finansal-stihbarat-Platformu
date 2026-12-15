@@ -1,0 +1,177 @@
+# Hafta 6: AI Entegrasyonu
+
+Çizelgedeki teslim: model servis olarak bağlı, girdi doğrulama ve hata yönetimi, sonuçlar veritabanında, hata analizi.
+Bu belge dört maddeyi tek yerde toplar. Kod: `src/hatalar.py`, `src/graphrag/pipeline.py`, `src/agent/main.py`, `src/api/`.
+Testler: `tests/test_hata_yonetimi.py` (`python -m pytest`).
+
+## 1. Model servis olarak bağlı
+
+```
+Tarayıcı ─► gateway :8000 ─► graphrag-agent :8001 ─► Ollama (llama3.1:8b, bge-m3)   [bilgisayarda, GPU]
+              │  X-API-Key         │  X-Internal-Token  └► Neo4j :7687
+              └► PostgreSQL, Redis
+```
+
+- Model, ajan servisinin arkasında ayrı bir süreçtir (Ollama). Ajan, Ollama'ya `OLLAMA_URL` ile bağlanır; Docker'dan
+  bilgisayardaki Ollama'ya `host.docker.internal:11434` ile ulaşılır ve Ollama `OLLAMA_HOST=0.0.0.0` ile dinlemelidir
+  ([13-calistirma-rehberi.md](13-calistirma-rehberi.md)).
+- Modeli değiştirmek kod değişikliği istemez: `OLLAMA_MODEL`. Model adı önbellek anahtarına girer, eski cevaplar karışmaz.
+- **Hazırlık denetimi:** `GET /hazir` (ajan, iç anahtarla) ve `GET /sistem` (gateway, `bilesenler` alanı) Ollama'ya
+  ulaşılıyor mu, model yüklü mü, Neo4j açık mı söyler. Arayüzde **Sistem** sayfasının "Bileşenler" bölümünde görünür.
+  Her denetimin süre sınırı 3 sn'dir, kapalı servis sayfayı bekletmez.
+
+## 2. Girdi doğrulama ve hata yönetimi
+
+### Girdi (kullanıcıdan gelen)
+
+| Girdi | Kural | Yanıt |
+|---|---|---|
+| `soru` | Boşluklar sadeleştirilir, 3-500 karakter, metin olmalı | 422 |
+| `derinlik` | 1, 2 ya da 3 (grafta çok adımlı gezinti sınırı, REQ-05) | 422 |
+| `yontem` | `graphrag` ya da `vektor` | 422 |
+| Başlık / not | Uzunluk sınırı, boş metin alanı temizler | 422 |
+| `X-API-Key` | Geçerli anahtar, dakikada istek sınırı | 401 / 429 |
+| Cypher | Derinlik tamsayıya çevrilip 1-3'e sıkıştırılır, kullanıcı metni sorguya yazılmaz (parametre) | |
+
+Doğrulama iki katmandadır: gateway (Pydantic + `soru_temizle`) ve ajan servisi (aynı sınırlar). Ajan yalnızca gateway'den
+gelir ama kendi girdisini de doğrular.
+
+### Model çıktısı (modelden gelen)
+
+Yerel 8B model bazen bozuk ya da beklenmeyen JSON üretir. `cikti_ayikla` ve `varlik_ayikla` bunu doğrular:
+
+| Model ne döndürdü | Sonuç |
+|---|---|
+| Bozuk JSON, boş metin, `None` | "Kanıt yok" |
+| JSON dizisi / sayı / metin (sözlük değil) | "Kanıt yok" (eskiden `AttributeError` ile 500 veriyordu) |
+| `cevap` sayı | Metne çevrilir |
+| `cevap` boş / sözlük | "Kanıt yok" |
+| `atiflar` liste değil ya da öğeleri sözlük değil | O öğeler atılır |
+| Atıf kaynak sayfada birebir yok | Atılır, `atilan_atif` sayılır (uydurma atıf %0) |
+
+Önemli ayrım: **modelin kötü çıktısı** "Kanıt yok"a düşer, ama **model servisine ulaşılamaması** "Kanıt yok" olmaz. Hata
+yukarı fırlar ve kullanıcıya gerçek sebep söylenir (Hafta 5'te Ollama kapalıyken 0,8 sn'de "Kanıt yok" dönmesi bu ayrımın
+eksikliğinden olmuştu).
+
+### Hata sebepleri (`src/hatalar.py`)
+
+| Kod | HTTP | Sebep | Kullanıcıya |
+|---|---|---|---|
+| `model_servisi_yok` | 503 | Ollama'ya bağlanılamadı | Ollama çalışıyor mu? |
+| `model_zaman_asimi` | 504 | Ollama süre içinde cevap vermedi (`OLLAMA_TIMEOUT_SN`, varsayılan 120 sn) | Biraz bekleyip tekrar dene |
+| `model_hatasi` | 502 | Ollama hata döndürdü (örn. model yüklü değil) | `ollama list` |
+| `graf_veritabani_yok` | 503 | Neo4j'ye bağlanılamadı | Neo4j çalışıyor mu? |
+| `ajan_yok` | 502 | Gateway ajana ulaşamadı | Ajan servisi |
+| `ajan_zaman_asimi` | 504 | Ajan 300 sn içinde cevap vermedi | Tekrar dene |
+| `beklenmeyen_hata` | 500 | Diğer. Ayrıntı yalnızca sunucu loguna yazılır | Genel mesaj |
+
+- Yanıttaki mesaj kullanıcıya güvenli sabit metindir; adres, parola gibi ham istisna metni dışarı çıkmaz (testlenir).
+- Kod `X-Hata-Kodu` başlığında da gider. Arayüz mesajı olduğu gibi gösterir ve "Tekrar dene" sunar.
+- Başarısız soru **geçmişe kaydedilmez** (araştırma listesinde "Kanıt yok" kirliliği yapmaz).
+- `OLLAMA_TIMEOUT_SN` ölçümde görülen sınırsız beklemeyi (K16: 363 sn) keser.
+- Değerlendirme betiği (`python -m src.graphrag.degerlendir`) tek sorudaki hatada durmaz; o soruyu `hata` alanıyla
+  kaydeder ve sonuçta sayar.
+
+## 3. Sonuçlar veritabanında
+
+| Ne | Nerede | Not |
+|---|---|---|
+| Soru, cevap, atıflar, güven mührü, yöntem, derinlik, süre | `research_sessions` (`result` jsonb, `method`, `depth`, `latency_ms`) | `0002` migration |
+| Kullanıcıya özel erişim | `research_sessions.user_id` (API anahtarının SHA-256 özeti) | Başkasının kaydı 404 |
+| Her isteğin süresi, token sayısı, **hata sebebi** | `agent_logs` (`latency_ms`, `tokens_in/out`, `error_code`) | `error_code` artık sebep kodu (`model_servisi_yok` vb.) |
+| Telemetri özeti (p50/p95, model isteği, önbellek isabeti, hata sayısı) | `GET /sistem` | p95 yalnızca hatasız model isteklerinden |
+
+Ölçüm başarısız olursa istek bozulmaz (yazma hatası loglanır).
+
+## 4. Hata analizi
+
+Kaynak: `results/puanlar.csv`, `results/vektor-sonuc.json`, `data/test_seti/sorular.csv` (40 soru, 3. tur ölçümü).
+Betik: `python -m src.olcum.hata_analizi` (model gerektirmez, aşağıdaki tablolar onun çıktısıdır).
+
+### Hata grupları (GraphRAG, 40 soru)
+
+| Grup | Soru | Pay |
+|---|---|---|
+| Doğru (F1 = 1) | 9 | %22 |
+| Kısmen doğru (0,5 ≤ F1 < 1) | 6 | %15 |
+| Yanlış, doğru sayfa atıfta yok (erişim sorunu) | 14 | %35 |
+| Yanlış, doğru sayfa atıfta var (üretim sorunu) | 11 | %28 |
+
+### Türe göre
+
+| Tür | Soru | Doğru | Kısmen | Erişim sorunu | Üretim sorunu | GraphRAG F1 | Vektör F1 |
+|---|---|---|---|---|---|---|---|
+| tek | 10 | 7 | 1 | 0 | 2 | 0,824 | 0,967 |
+| iki | 15 | 2 | 4 | 4 | 5 | 0,461 | 0,486 |
+| uc | 10 | 0 | 1 | 5 | 4 | 0,196 | 0,232 |
+| celiski | 5 | 0 | 0 | 5 | 0 | 0,123 | 0,219 |
+
+### Doğru kaynak sayfaya ulaşma
+
+| Ölçüt | Soru |
+|---|---|
+| Vektör RAG'in ilk 3 parçası doğru sayfayı içeriyor | 37/40 |
+| GraphRAG'in atıflarında doğru sayfa var | 14/40 |
+| Yalnızca vektör RAG doğru sayfaya ulaşmış | 23 |
+| Yalnızca GraphRAG doğru sayfayı atfetmiş | 0 |
+| GraphRAG'in erişim kaçaklarından vektörün bulduğu | 12/14 |
+
+### Soru bazında karşılaştırma
+
+| Sonuç | Soru |
+|---|---|
+| GraphRAG daha iyi (F1 farkı > 0,05) | 7 |
+| Vektör RAG daha iyi | 15 |
+| Eşit | 18 |
+
+### Gecikme
+
+Ortanca 16,6 sn.
+60 sn'yi aşan sorular: K16 (363 sn). Bu tür sınırsız beklemeler artık `OLLAMA_TIMEOUT_SN` (varsayılan 120 sn) ile kesilir.
+
+### Bulgular
+
+1. **Asıl kayıp erişimde.** 40 sorunun 14'ünde (%35) GraphRAG yanlış cevap veriyor ve doğru kaynak sayfa atıflarında yok.
+   Vektör RAG'in ilk 3 parçası doğru sayfayı 37/40 soruda içeriyor. Bu 14 sorunun 12'sinde vektör RAG doğru sayfaya
+   ulaşmış. Yalnızca GraphRAG'in ulaştığı soru yok. Neden: grafa giren ilişkiler yalnızca küçük modelin sayfa başına
+   çıkardığı yaklaşık 5 ilişkidir; aranan bilgi (rakam, tarih) çoğu zaman ilişki olarak grafta yok, doğru sayfa da aday
+   listesine girmiyor.
+2. **Üretim sorunu ikinci sırada.** 11 soruda (%28) doğru sayfa atıfta ama F1 < 0,5. Bu grup iki ve üç adımlı soruların
+   çoğunu içeriyor (9/11): model birden fazla parçadan bilgi birleştirirken eksik ya da fazla sözcük üretiyor.
+3. **Çelişki soruları (5/5) erişim grubunda.** Sistem kaynaklar arası çelişki tespiti yapmıyor (REQ-04 kısmen açık);
+   bu türde F1 zaten en düşük (0,123).
+4. **Cevap uzunluğu etkisi bu veriyle ölçülemiyor.** GraphRAG cevapları sonuç dosyasında saklanmamış (yalnızca puanlar);
+   vektör RAG cevapları gold ile aynı uzunlukta (ortalama 7,7 sözcüğe karşı 7,1). Hipotez (uzun cümle F1'i düşürür)
+   `degerlendir` çıktısı (`results/graphrag.json`) ile Sıla'nın bilgisayarında test edilebilir. Elimizdeki veri,
+   kaybın büyük kısmının biçimden değil erişimden geldiğini gösteriyor.
+5. **Gecikme uç değeri:** K16 363 sn sürmüş (diğerleri 4-27 sn). Sınırsız bekleme artık `OLLAMA_TIMEOUT_SN` ile kesiliyor.
+6. **Sayı karşılaştırma uyarısı:** GraphRAG için "doğru sayfa" atıf düzeyinde, vektör RAG için ilk 3 parça düzeyinde
+   ölçülür. Graf sayfayı bulup atıf yapmamış olabilir; yine de iki sayı arasındaki fark (14 ve 37) erişimin
+   darboğaz olduğu sonucunu değiştirmeyecek kadar büyük.
+
+### Buna karşı yapılan: hibrit erişim
+
+Graftan gelen aday sayfalara vektör aramasının bulduğu sayfalar eklenir (`cevapla(..., ek_sayfalar=...)`). Atıf
+doğrulama aynı kalır (alıntı kaynakta birebir bulunmak zorunda), yani uydurma atıf oranı bu yoldan da %0 kalmalıdır.
+Varsayılan **kapalı** çünkü etkisi henüz ölçülmedi (modeli çalıştıracak GPU bu geliştirme ortamında yok).
+
+Ölçüm (RTX 4060'lı bilgisayar, Neo4j ve Ollama açık, vektör indeksi hazır):
+
+```bash
+python -m src.rag.cli indeks                       # bir kez, indeksi hazırlar
+python -m src.graphrag.degerlendir                 # results/graphrag.json (hibrit kapalı)
+python -m src.graphrag.degerlendir --hibrit        # results/graphrag-hibrit.json
+python -m src.olcum.run results/graphrag.json results/vektor-sonuc.json
+python -m src.olcum.run results/graphrag-hibrit.json results/vektor-sonuc.json
+```
+
+Hibrit F1'i artırıyor ve uydurma atıf %0'da kalıyorsa `GRAPHRAG_HIBRIT=1` yapılır (`docker-compose.yml`'de ajan
+ortamı). Artırmıyorsa kapalı kalır ve sonuç bu belgeye "negatif sonuç" olarak yazılır. Hibrit açık olunca önbellek
+anahtarı değişir (`hat_etiketi`), eski cevaplar karışmaz.
+
+### Sıradaki iyileştirmeler (etkisi büyükten küçüğe)
+
+1. Hibrit erişimin ölçülmesi (yukarıda). Beklenen etki: erişim grubundaki 14 sorunun bir kısmı.
+2. Üretim grubu: iki adımlı sorularda birden çok parçadan cevap birleştirme istemi, kısa değer formatı.
+3. Çelişki tespiti (REQ-04): aynı varlık için kaynaklar farklı değer veriyorsa "Çelişkili" mührü.
+4. Gecikme: varlık bulma çağrısını modelsiz yapmak (soru başına iki model çağrısından birini kaldırır).

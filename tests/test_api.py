@@ -57,7 +57,7 @@ def test_servis_hata_telemetriye_yazilir():
 
     with pytest.raises(RuntimeError):
         SorServisi(bozuk, telemetri=olaylar.append).sor("geçerli bir soru")
-    assert olaylar[0]["error_code"] == "RuntimeError"
+    assert olaylar[0]["error_code"] == "beklenmeyen_hata"  # sebep kodu (src.hatalar)
 
 
 def test_fastapi_uc_noktalari():

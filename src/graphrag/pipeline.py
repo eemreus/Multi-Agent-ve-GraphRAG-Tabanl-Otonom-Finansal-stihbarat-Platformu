@@ -85,11 +85,46 @@ def _json(raw: str) -> dict:
         return json.loads(m.group(0)) if m else {}
 
 
-def kanit_topla(query: Callable, soru: str, generate: Callable[[str], str], maks: int = 40) -> tuple[list[dict], list[str], list[str]]:
+KANIT_YOK = "Kanıt yok"
+
+
+def varlik_ayikla(ham) -> list[str]:
+    """Modelin varlık listesi cevabından ad listesi çıkarır. Bozuk JSON, beklenmeyen tür ya da boş cevap
+    güvenle boş listeye düşer (arama soru metnindeki büyük harfli sözcüklere döner)."""
     try:
-        adlar = _json(generate(SORU_VARLIK_PROMPT.format(soru=soru))).get("varliklar", [])
-    except Exception:
-        adlar = []
+        j = _json(ham)
+    except (ValueError, TypeError):
+        return []
+    liste = j.get("varliklar") if isinstance(j, dict) else None
+    return [str(a) for a in liste if isinstance(a, (str, int, float)) and str(a).strip()] if isinstance(liste, list) else []
+
+
+def cikti_ayikla(ham) -> dict:
+    """Modelin cevap JSON'unu doğrular: {"cevap": str, "atiflar": [{"source_id": str, "quote": str}]}.
+    Bozuk JSON, dizi/metin gibi beklenmeyen kök, sayı olan cevap ya da sözlük olmayan atıflar çökmeye yol açmaz;
+    cevap okunamıyorsa "Kanıt yok" döner. (Model servisine ulaşılamaması burada değil, generate çağrısında fırlar.)"""
+    bos = {"cevap": KANIT_YOK, "atiflar": []}
+    try:
+        j = _json(ham)
+    except (ValueError, TypeError):
+        return bos
+    if not isinstance(j, dict):
+        return bos
+    cevap = j.get("cevap")
+    if isinstance(cevap, (int, float)) and not isinstance(cevap, bool):
+        cevap = str(cevap)
+    if not isinstance(cevap, str) or not cevap.strip():
+        cevap = KANIT_YOK
+    ham_atiflar = j.get("atiflar")
+    atiflar = [{"source_id": str(a.get("source_id", "")), "quote": str(a.get("quote", ""))}
+               for a in (ham_atiflar if isinstance(ham_atiflar, list) else []) if isinstance(a, dict)]
+    return {"cevap": cevap.strip(), "atiflar": atiflar}
+
+
+def kanit_topla(query: Callable, soru: str, generate: Callable[[str], str], maks: int = 40) -> tuple[list[dict], list[str], list[str]]:
+    # Bozuk model çıktısı adları boş bırakır (yedek yol devreye girer); model servisine ulaşılamaması ise
+    # yukarı fırlar, böylece Ollama kapalıyken sessizce yarım cevap üretilmez.
+    adlar = varlik_ayikla(generate(SORU_VARLIK_PROMPT.format(soru=soru)))
     # model hiçbir şey vermezse soru metninden büyük harfle başlayan sözcükler denenir
     adlar = adlar or re.findall(r"\b[A-ZÇĞİÖŞÜ][\wçğıöşüÇĞİÖŞÜ.]+(?:\s+[A-ZÇĞİÖŞÜ][\wçğıöşüÇĞİÖŞÜ.]+)*", soru)
     ids, adlar_bulunan = [], []
@@ -214,26 +249,30 @@ def pasaj_sec(soru: str, sayfalar: list[str], sayfa_metni: Callable[[str], str |
 
 def cevapla(query: Callable, soru: str, generate: Callable[[str], str],
             sayfa_metni: Callable[[str], str | None] | None = None,
-            derinlik: int = VARSAYILAN_DERINLIK) -> Sonuc:
+            derinlik: int = VARSAYILAN_DERINLIK,
+            ek_sayfalar: Callable[[str], list[str]] | None = None) -> Sonuc:
+    """ek_sayfalar(soru) -> sayfa kimlikleri: hibrit erişim. Graftan gelen aday sayfalara vektör aramasının
+    bulduğu sayfalar eklenir (hata analizi: vektör RAG doğru sayfayı 37/40, graf atıfları 14/40 soruda içeriyor)."""
     t0 = time.perf_counter()
     satirlar, adlar, ids = kanit_topla(query, soru, generate)
     satirlar = iliski_sirala(satirlar, soru)
-    pasajlar = pasaj_sec(soru, sayfa_adaylari(query, ids, derinlik=derinlik), sayfa_metni) if (sayfa_metni and ids) else []
+    adaylar = sayfa_adaylari(query, ids, derinlik=derinlik) if ids else []
+    if ek_sayfalar:
+        adaylar += [x for x in ek_sayfalar(soru) if x not in adaylar]
+    pasajlar = pasaj_sec(soru, adaylar, sayfa_metni) if (sayfa_metni and adaylar) else []
     if not satirlar and not pasajlar:
-        return Sonuc("Kanıt yok", [], (time.perf_counter() - t0) * 1000, 0, adlar)
+        return Sonuc(KANIT_YOK, [], (time.perf_counter() - t0) * 1000, 0, adlar)
     pasaj_metni = "\n\n".join(f"[{sid}] {t}" for sid, t in pasajlar) or "(yok)"
     ham = generate(CEVAP_PROMPT.format(soru=soru, pasajlar=pasaj_metni, kanitlar=kanit_metni(satirlar) or "(yok)"))
-    # Yalnızca modelin bozuk JSON üretmesi "Kanıt yok"a düşer. Model servisine ulaşılamaması gibi hatalar yukarı
-    # fırlar (API 502 verir): aksi halde Ollama kapalıyken bile 0,8 sn'de "Kanıt yok" dönüp gerçek sorunu gizler.
-    try:
-        j = _json(ham)
-    except ValueError:
-        j = {}
+    # Yalnızca modelin bozuk çıktısı "Kanıt yok"a düşer (cikti_ayikla). Model servisine ulaşılamaması gibi hatalar
+    # yukarı fırlar (API 503/502 verir): aksi halde Ollama kapalıyken bile 0,8 sn'de "Kanıt yok" dönüp gerçek
+    # sorunu gizler.
+    j = cikti_ayikla(ham)
     izinli = {(sid, r["evidence"].strip()) for r in satirlar for sid in (r.get("source_ids") or [])}
     sayfalar_metin = {sid: _ws(t) for sid, t in pasajlar}
     atiflar, atilan = [], 0
-    for a in j.get("atiflar", []) or []:
-        sid, q = str(a.get("source_id", "")), str(a.get("quote", "")).strip()
+    for a in j["atiflar"]:
+        sid, q = a["source_id"], a["quote"].strip()
         if (sid, q) in izinli:
             atiflar.append({"source_id": sid, "quote": q})
             continue
@@ -250,5 +289,5 @@ def cevapla(query: Callable, soru: str, generate: Callable[[str], str],
             atiflar.append({"source_id": bulunan[0], "quote": bulunan[1]})  # kaynağın birebir metni
         else:
             atilan += 1  # kaynakta bulunamayan atıf: uydurma sayılır ve cevaba girmez
-    return Sonuc(str(j.get("cevap", "Kanıt yok")), atiflar, (time.perf_counter() - t0) * 1000,
+    return Sonuc(j["cevap"], atiflar, (time.perf_counter() - t0) * 1000,
                  len(satirlar) + len(pasajlar), adlar, atilan)

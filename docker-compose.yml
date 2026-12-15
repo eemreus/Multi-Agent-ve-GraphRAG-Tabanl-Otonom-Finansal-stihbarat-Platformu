@@ -57,6 +57,8 @@ services:
       OLLAMA_URL: http://host.docker.internal:11434
       OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.1:8b}
       OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-bge-m3}
+      OLLAMA_TIMEOUT_SN: ${OLLAMA_TIMEOUT_SN:-120}
+      GRAPHRAG_HIBRIT: ${GRAPHRAG_HIBRIT:-0}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:

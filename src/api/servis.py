@@ -4,6 +4,8 @@ from __future__ import annotations
 import time
 from typing import Callable
 
+from src.hatalar import siniflandir
+
 from .onbellek import onbellek_anahtari
 
 MIN_SORU, MAKS_SORU = 3, 500
@@ -84,7 +86,7 @@ class SorServisi:
                      "yontem": yontem, "derinlik": int(derinlik or VARSAYILAN_DERINLIK),
                      "token_sayisi": int((tokenlar[0] or 0) + (tokenlar[1] or 0))}
         except Exception as e:  # model ya da graf hatası kullanıcıya ham gitmez
-            hata = type(e).__name__
+            hata = siniflandir(e)  # sebep kodu (model_servisi_yok, graf_veritabani_yok...): agent_logs.error_code
             raise
         finally:
             gecikme = int((time.perf_counter() - t0) * 1000)

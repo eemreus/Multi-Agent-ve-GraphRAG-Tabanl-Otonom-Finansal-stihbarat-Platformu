@@ -5,6 +5,7 @@ Uçlar: /sor (tek seferlik soru-cevap), /arastirmalar (geçmiş: CRUD), /graf, /
 Tarayıcıdaki React arayüzü (frontend/) bu uçları kullanır; CORS_ORIGINS ile izin verilen adresler tanımlanır."""
 from __future__ import annotations
 
+import logging
 import os
 from typing import Callable
 
@@ -13,10 +14,24 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
-from .ajan_istemci import AjanHatasi, AjanZamanAsimi
+from src.hatalar import durum_ve_mesaj, siniflandir
+
 from .arastirma import GecersizGirdi, baslik_temizle, not_temizle
 from .guvenlik import ApiAnahtarlari, HizSiniri
 from .servis import GecersizSoru, SorServisi
+
+
+log = logging.getLogger(__name__)
+
+
+def http_hatasi(e: Exception) -> HTTPException:
+    """Ajan, model ya da graf hatasını sebebine göre HTTP hatasına çevirir (503 servis yok, 504 zaman aşımı,
+    502 kötü cevap). Kod X-Hata-Kodu başlığında da gider. Ham istisna metni kullanıcıya gitmez."""
+    kod = siniflandir(e)
+    durum, mesaj = durum_ve_mesaj(kod)
+    if kod == "beklenmeyen_hata":
+        log.exception("beklenmeyen hata: %s", type(e).__name__)
+    return HTTPException(durum, mesaj, headers={"X-Hata-Kodu": kod})
 
 
 class SoruIstegi(BaseModel):
@@ -55,7 +70,7 @@ class NotGuncelleme(BaseModel):
 
 def varsayilan_ortam() -> dict:
     """Ortam değişkenlerinden gerçek bağımlılıkları kurar. İlk istekte çağrılır (Neo4j ve Ollama burada açılmaz)."""
-    from src.graphrag.kurulum import HAT_SURUMU, gercek_cevapla, model_adi
+    from src.graphrag.kurulum import gercek_cevapla, hat_etiketi, hazirlik_denetimi
 
     from . import arastirma, telemetri
     from .ajan_istemci import AjanIstemcisi
@@ -67,15 +82,17 @@ def varsayilan_ortam() -> dict:
     servis = SorServisi(ajan or gercek_cevapla(),
                         telemetri=telemetri.AgentLogYazici(pg.calistir) if pg else None,
                         onbellek=onbellek_ortamdan(),
-                        surum=f"{model_adi()}:hat{HAT_SURUMU}")
+                        surum=hat_etiketi())
     return {"servis": servis, "depo": arastirma.ortamdan(pg),
             "graf": ajan.graf if ajan else None,
+            "hazir": ajan.hazir if ajan else hazirlik_denetimi,
             "rapor": (lambda saat: telemetri.rapor(pg.sorgula, saat)) if pg else None}
 
 
 def uygulama_olustur(servis: SorServisi | None = None, anahtarlar: ApiAnahtarlari | None = None,
                      sinirlayici: HizSiniri | None = None, depo=None, graf_fn: Callable | None = None,
-                     rapor_fn: Callable[[int], dict] | None = None) -> FastAPI:
+                     rapor_fn: Callable[[int], dict] | None = None,
+                     hazir_fn: Callable[[], dict] | None = None) -> FastAPI:
     app = FastAPI(title="ParaGöz API", version="0.2.0",
                   description="GraphRAG tabanlı finansal istihbarat: sorulara kaynaklı ve doğrulanmış cevap, "
                               "araştırma geçmişi, bilgi grafiği ve deney sonuçları.")
@@ -83,7 +100,8 @@ def uygulama_olustur(servis: SorServisi | None = None, anahtarlar: ApiAnahtarlar
               if o.strip()]
     app.add_middleware(CORSMiddleware, allow_origins=izinli, allow_methods=["GET", "POST", "PATCH", "DELETE"],
                        allow_headers=["X-API-Key", "Content-Type"])
-    durum = {"servis": servis, "depo": depo, "graf": graf_fn, "rapor": rapor_fn, "hazir": False}
+    durum = {"servis": servis, "depo": depo, "graf": graf_fn, "rapor": rapor_fn, "hazir_fn": hazir_fn,
+             "hazir": False}
     anahtarlar = anahtarlar or ApiAnahtarlari.ortamdan()
     sinirlayici = sinirlayici or HizSiniri(maks=int(os.getenv("RATE_LIMIT_PER_MIN", "30")), pencere_sn=60)
 
@@ -96,6 +114,8 @@ def uygulama_olustur(servis: SorServisi | None = None, anahtarlar: ApiAnahtarlar
                 for k in ("servis", "depo", "graf", "rapor"):
                     if durum[k] is None:
                         durum[k] = gercek[k]
+                if durum["hazir_fn"] is None:
+                    durum["hazir_fn"] = gercek["hazir"]
             if durum["depo"] is None:
                 from .arastirma import BellekDeposu
                 durum["depo"] = BellekDeposu()
@@ -115,10 +135,8 @@ def uygulama_olustur(servis: SorServisi | None = None, anahtarlar: ApiAnahtarlar
             return hazirla()["servis"].sor(istek.soru, istek.derinlik, istek.yontem)
         except GecersizSoru as e:
             raise HTTPException(422, str(e))
-        except AjanZamanAsimi:
-            raise HTTPException(504, "Ajan servisi zamanında cevap vermedi.")
-        except AjanHatasi:
-            raise HTTPException(502, "Ajan servisine ulaşılamadı.")
+        except Exception as e:  # ajan, model ve graf hataları sebebine göre 502/503/504
+            raise http_hatasi(e) from e
 
     def kullanici_ve_depo(anahtar: str) -> tuple[str, object]:
         depo_ = hazirla()["depo"]
@@ -191,10 +209,8 @@ def uygulama_olustur(servis: SorServisi | None = None, anahtarlar: ApiAnahtarlar
             raise HTTPException(501, "Graf görünümü yalnızca mikro servis modunda (AGENT_URL) açıktır.")
         try:
             return fn(ara, derinlik, sinir)
-        except AjanZamanAsimi:
-            raise HTTPException(504, "Ajan servisi zamanında cevap vermedi.")
-        except AjanHatasi:
-            raise HTTPException(502, "Ajan servisine ulaşılamadı.")
+        except Exception as e:
+            raise http_hatasi(e) from e
 
     @app.get("/deneyler", tags=["sistem"], summary="Yapay zeka deneyleri ve karşılaştırma tabloları")
     def deneyler(_: str = Depends(kimlik)) -> dict:
@@ -209,7 +225,14 @@ def uygulama_olustur(servis: SorServisi | None = None, anahtarlar: ApiAnahtarlar
             telemetri_ = rapor_fn_(saat) if rapor_fn_ else None
         except Exception:  # veritabanı geçici kapalıysa sayfa yine de açılır
             telemetri_ = None
-        return {"durum": "ok", "saat": saat, "telemetri": telemetri_, "hedefler": d.hedef_ozeti()}
+        hazir_fn_ = hazirla()["hazir_fn"]
+        try:
+            bilesenler = hazir_fn_() if hazir_fn_ else None
+        except Exception as e:  # ajana ulaşılamıyorsa sayfa yine açılır, sebep gösterilir
+            kod = siniflandir(e)
+            bilesenler = {"ajan": {"durum": "hata", "kod": kod, "mesaj": durum_ve_mesaj(kod)[1]}}
+        return {"durum": "ok", "saat": saat, "telemetri": telemetri_, "hedefler": d.hedef_ozeti(),
+                "bilesenler": bilesenler}
 
     return app
 
