@@ -262,3 +262,16 @@ sorularda vektör RAG'den bile iyi: 25/40 karşısında 15/40), buna rağmen F1 
 Sıradaki ölçüm: `python -m src.olcum.cevap_analizi` (results/graphrag.json gerekir). Her soru için F1'in yanında
 kesinlik, duyarlılık, cevap uzunluğu ve "Kanıt yok" sayısını verir; hangi cevabın "doğru ama uzun", hangisinin gerçekten
 yanlış olduğunu ayırır.
+
+### Cevap analizi: biçim kuralı (v5)
+
+`results/cevap-analizi.csv` (40 soru) şunu gösterdi: kanıt pasajlarda bulunduğu 28 sorunun 16'sında GraphRAG F1 < 0,5.
+Bunların bir kısmı biçimden geliyor. Tek değer istenen yerde tam cümle yazılıyor ("Pegasus'un sermayesinin yüzde 52,81'i
+Esas Holding A.Ş.'ye aittir." F1 0,27; vektör RAG'in "52,81" cevabı 1,00). Çok parçalı sorularda yalnızca ilk parça veriliyor
+("175", beklenen "175 uçak; 31 Mart 2026'da 129 uçak"). Bir kısmı ise gerçek üretim hatası (K13'te yanlış kişi, S09'da
+yanlış unvan) ve "Kanıt yok" diyen 5 soru. Bunlardan S14, K15, K16, S20 gibi 4-5 soruda kanıt pasajlara hiç girmemiş.
+
+`src/cevap_bicimi.py` ile iki sisteme AYNI cevap biçimi kuralı verildi (tek değer yaz, çok parçalıysa `;` ile ayır,
+iki kaynak çelişiyorsa "Evet:" ile başla). Örnekler uydurma şirketlerden alınmıştır. Dikkat: kural bu 40 soruya bakılarak
+yazıldı, bu yüzden ölçülen kazanç iyimser olabilir. Etkisi `degerlendir` ve vektör RAG yeniden çalıştırılarak ölçülür
+(HAT_SURUMU 5, eski önbellek geçersiz).

@@ -10,6 +10,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Callable
 
+from src.cevap_bicimi import kural_ekle
 from src.graf.schema import normalize_name
 
 SORU_VARLIK_PROMPT = """Aşağıdaki Türkçe sorudaki şirket, kişi ve kuruluş adlarını çıkar.
@@ -19,7 +20,7 @@ SORU: {soru}"""
 CEVAP_PROMPT = """Sen finansal bir araştırma asistanısın. YALNIZCA aşağıdaki bilgilere dayanarak soruyu kısa cevapla.
 Önce PASAJLARA bak (kaynak metinden alıntılar), GRAF İLİŞKİLERİ varlıklar arası bağlantıyı gösterir.
 Cevap için gereken bilgi birden fazla yerde olabilir, bunları birleştir. Bilgi gerçekten yoksa cevabı "Kanıt yok" yaz.
-Cevap kısa olsun (bir iki cümle), rakam ve adları metindeki gibi yaz.
+{bicim}
 Atıf için dayandığın cümleyi AYNEN kopyala ve köşeli parantezdeki kaynak numarasını yaz.
 SADECE JSON döndür: {{"cevap": "...", "atiflar": [{{"source_id": "...", "quote": "..."}}]}}
 
@@ -30,6 +31,7 @@ PASAJLAR:
 
 GRAF İLİŞKİLERİ:
 {kanitlar}"""
+CEVAP_PROMPT = kural_ekle(CEVAP_PROMPT)
 
 KOMSU_1 = ("MATCH (a {id: $id})-[r]-(b) RETURN a.name AS a, type(r) AS rel, startNode(r).name AS bas, "
            "endNode(r).name AS son, r.evidence AS evidence, r.source_ids AS source_ids, r.confidence AS conf "

@@ -41,3 +41,15 @@ def test_csv_yaz(tmp_path):
     c.csv_yaz(s, str(y))
     r = list(csv.DictReader(y.open(encoding="utf-8-sig"), delimiter=";"))
     assert r[0]["id"] == "S01" and r[0]["f1_graf"] == "0.123" and r[0]["kanit_orani"] == ""
+
+
+def test_cevap_bicimi_iki_istemde_ve_bicimlendirme_calisir():
+    from src.cevap_bicimi import BICIM_KURALI
+    from src.graphrag.pipeline import CEVAP_PROMPT
+    from src.rag.vektor import PROMPT
+    assert "{bicim}" not in CEVAP_PROMPT and "{bicim}" not in PROMPT
+    assert BICIM_KURALI in CEVAP_PROMPT and BICIM_KURALI in PROMPT
+    # Yer tutucular sağlam: JSON örneğindeki çift süslü parantez tek olarak çıkar
+    p = CEVAP_PROMPT.format(soru="S?", pasajlar="P", kanitlar="K")
+    assert "SORU: S?" in p and '"atiflar"' in p and "{" in p
+    assert "SORU: Q" in PROMPT.format(baglam="B", soru="Q")

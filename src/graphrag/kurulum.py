@@ -5,7 +5,7 @@ import os
 
 
 # Atıf doğrulama, istem ya da arama mantığı değişince bir artırılır: Redis'teki eski cevaplar bu sayede geçersiz olur.
-HAT_SURUMU = "4"
+HAT_SURUMU = "5"  # 5: ortak cevap biçimi kuralı (src/cevap_bicimi.py)
 
 
 HIBRIT_PARCA = 6  # hibrit erişimde vektör aramasından alınan parça sayısı
