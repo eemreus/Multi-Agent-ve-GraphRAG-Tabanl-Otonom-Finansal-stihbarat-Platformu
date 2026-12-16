@@ -1,0 +1,41 @@
+﻿id;tur;gold;graf;vektor;f1_graf;f1_vektor;kelime_gold;kelime_graf;kelime_vektor;kanit_orani;sinif
+S01;tek;%52,81;Pegasus'un sermayesinin yüzde 52,81'i Esas Holding A.Ş.'ye aittir.;52,81;0.267;1.0;2;13;2;1.0;dogru_ama_uzun
+S02;tek;Prof. Dr. Murat Şeker;Prof. Dr. Murat Şeker;Prof. Dr. Murat Şeker.;1.0;1.0;4;4;4;1.0;dogru
+S03;tek;300 milyon Euro (355 milyon dolar);300 milyon Euro;300 milyon Euro (355 milyon dolar);0.667;1.0;6;3;6;1.0;kismi
+S04;tek;23 Temmuz 2026;23 Temmuz 2026;23 Temmuz 2026;1.0;1.0;3;3;3;1.0;dogru
+S05;tek;%49,12;49,12;49,12;1.0;1.0;2;2;2;1.0;dogru
+S06;iki;Minnesota Üniversitesi (ABD);Minnesota Üniversitesi;Minnesota Üniversitesi.;0.8;0.8;3;2;2;0.857;kismi
+S07;iki;%100;100;Yüzde 100.;1.0;0.667;1;1;2;1.0;dogru
+S08;iki;Sabancı Holding'den ayrılan Şevket Sabancı ve ailesi;Esas Holding;Şevket Sabancı.;0.2;0.4;8;2;2;0.719;yanlis
+S09;iki;Genel Müdür (Mali) Yardımcısı;Uçuş İşletme Başkanı (Baş Pilot) ve Genel Havacılık (VIP Uçakları) Operasyon Başkanı;THY Genel Müdür Yardımcısı olarak atanan Prof. Dr. Şeker finansman, hazine operasyonları, muhasebe, satın alma ve yatırımcı ilişkileri gibi kritik alanların yönetimini üstlendi.;0.125;0.222;4;12;23;1.0;yanlis
+S10;iki;154 milyon avro (yaklaşık 180 milyon dolar);154 milyon avro;154 milyon Avro (180 milyon Dolara karşılık geliyordu);0.6;0.667;7;3;8;1.0;yanlis
+S11;iki;"Yaklaşık 175 uçak; 31 Mart 2026'da 129 uçak";175;Pegasus’un satın alma anlaşmasını açıkladığında 127 uçaktan oluşan bir filoya sahipti. Smartwings ve Çek Hava Yolları’nın toplam 47 uçaklık filosunun gruba dahil edilmesi, Pegasus’un toplam filo büyüklüğünü önemli ölçüde artıracak.;0.2;0.0;9;1;33;1.0;yanlis
+S12;iki;"%25-27; dönüştürülebilir borç";THY, Air Europa'da yüzde 25-27 hisse alacaktır.;THY, Air Europa’da yüzde 25-27 oranında pay sahibi olacak. Bu payı 300 milyon euro karşılığında alacaktır.;0.308;0.182;4;9;18;1.0;kismi
+S13;iki;"CEO Güliz Öztürk; 2029 yıl sonu";Pegasus Hava Yolları CEO’su Güliz Öztürk, 36 adet yeni Airbus A321neo model uçak siparişinin teslimatlarının 2029 yıl sonuna kadar tamamlanmasını planlıyor.;Pegasus Hava Yolları CEO’su Güliz Öztürk.;0.357;0.462;6;22;7;1.0;dogru_ama_uzun
+S14;uc;"Esas Holding A.Ş.; Sabancı Holding'den ayrılan Şevket Sabancı ve ailesi";Kanıt yok;Bilgi yok.;0.0;0.0;12;2;2;0.0;kanit_yok_dedi
+S15;uc;Minnesota Üniversitesi (ABD);Kanıt yok;Bilgi yok.;0.0;0.0;3;2;2;0.929;kanit_yok_dedi
+S16;uc;Sabiha Gökçen ve İzmir;Pegasus, Sabiha Gökçen Havalimanı'ndan operasyon yapmaktadır.;Sabiha Gökçen Havalimanı ve Esenboğa Havalimanı.;0.364;0.6;4;7;6;0.933;kismi
+S17;uc;"Yönetim kurulu üyeliği; Bilal Ekşi'nin yerine";Ahmet Olmuştur, Bilal Ekşi'nin yerine THY Genel Müdürü (CEO) olarak atanmıştır.;Prof. Dr. Ahmet Bolat ile Genel Müdür Bilal Ekşi'nin emeklilik kararı alarak görevlerinden ayrıldığı bildirildi.;0.421;0.261;7;12;16;0.841;kismi
+S18;uc;Air Europa (IAG yüzde 20 paya sahip);Kanıt yok;Bilgi yok.;0.0;0.0;7;2;2;0.732;kanit_yok_dedi
+S19;celiski;Evet: Dünya başlığı 114 adede çıktığını yazar, Pegasus basın bülteni ve metin toplam 150 uçak der (114 mevcut toplam, 36 yeni sipariş eklenince 150).;150;Pegasus’un Airbus siparişi toplamda 150 uçağı içerecek şekilde genişledi.;0.08;0.118;24;1;10;1.0;yanlis
+S20;celiski;"Evet: bir köşe yazısı 104 uçak der (2023 verileri), 2026 tarihli haber 31 Mart 2026 itibarıyla 129 uçak der; fark tarih kaynaklıdır.";Kanat üstü motor, yedek motor ve motor bakım hizmeti alımına yönelik ihalede GE Aerospace firması ile mutabakata varıldığı duyuruldu.;Pegasus’un Filosu Önemli Ölçüde Büyüyecek başlıklı parça 127 uçaktan oluşan bir filoya sahip olduğunu, diğer parça ise 104 uçak bulunan Pegasus Hava Yolları olduğunu belirtiyor.;0.0;0.125;22;19;26;0.328;yanlis
+K01;tek;2,7 milyar dolar;2,7 milyar dolar;2,7 milyar dolar.;1.0;1.0;4;4;4;1.0;dogru
+K02;tek;Thierry Breton;Thierry Breton;Thierry Breton.;1.0;1.0;2;2;2;1.0;dogru
+K03;tek;Doğan Korkmaz;Doğan Korkmaz;Doğan Korkmaz.;1.0;1.0;2;2;2;1.0;dogru
+K04;tek;Murat Pınar;Murat Pınar;Murat Pınar;1.0;1.0;2;2;2;1.0;dogru
+K05;tek;%79,44;Heidelberg Materials'ın Akçansa'daki payı yüzde 79,44'e yükselecek.;Yüzde 79,44 seviyesine.;0.308;0.667;2;11;4;1.0;dogru_ama_uzun
+K06;iki;"Başkan Ömer M. Koç; açılışta Yönetim Kurulu Başkan Vekili Ali Y. Koç katıldı";Ali Y. Koç;Koç Holding Yönetim Kurulu Başkan Vekili Ali Koç.;0.375;0.667;13;3;8;0.833;yanlis
+K07;iki;121,3 milyar lira;121,3 milyar lira;121,3 milyar lira.;1.0;1.0;4;4;4;1.0;dogru
+K08;iki;"300 milyon dolar; 293,5 milyar lira";Koç Holding, Tofaş'ın K9 projesine 300 milyon dolar yatırım yaptı.;300 milyon dolar, 293,5 milyar lira.;0.333;1.0;7;11;7;1.0;yanlis
+K09;iki;"%39,72; bilançodaki borçluluk seviyesinin düşmesine";Sabancı Holding'in Akçansa'da satışa konu olan payı yüzde 39,72 ve Zaimler'e göre satışlardan elde edilen nakit borçluluk seviyesini düşürerek şirketi daha güvenilir bir konuma taşıdı.;Sabancı Holding'in Akçansa'da satışa konu olan payı yüzde 39,72.;0.171;0.222;6;29;12;1.0;kismi
+K10;iki;"Enerjisa Enerji; enerji";Enerjisa Enerji CEO'suydu ve enerji sektöründeydi.;Enerjisa Enerji’nin CEO’su olarak görev yaptı.;0.6;0.364;3;7;8;0.7;dogru_ama_uzun
+K11;iki;"%70-80; 700 şube";Sabancı Holding portföyünün yaklaşık yüzde 70-80'i banka ve enerji sektörlerinde yoğunlaşmıştır ve Akbank'ın 700 şubesi vardır.;Sabancı Holding’in portföyünün yaklaşık yüzde 70-80’i banka ve enerji sektörlerinde yoğunlaşmıştır.;0.261;0.222;4;19;14;1.0;kismi
+K12;iki;"Kıvanç Zaimler; yaklaşık 10 milyar dolara yakın";Sabancı Holding CEO'su Kıvanç Zaimler, son 5 yılda yaklaşık 10 milyar dolara yakın yatırım yaptıklarını açıkladı.;Sabancı Holding'in CEO'su Kıvanç Zaimler'dir. Son 5 senede yaklaşık 10 milyar dolar yatırım yapıldı.;0.583;0.417;7;17;17;1.0;dogru_ama_uzun
+K13;uc;"Tüpraş; 121,3 milyar lira";Mustafa Özturan;Bilgi yok.;0.0;0.0;5;2;2;0.867;yanlis
+K14;uc;"Esas Holding; Pegasus (%52,81); Sabancı Holding'den ayrılan Şevket Sabancı ve ailesi";Pegasus Havayolları'nın çoğunluk hissedarı olan Koç Holding ile Esas Holding tarafından kurulmuştur.;Esas Holding.;0.308;0.267;13;13;2;0.812;yanlis
+K15;uc;"Arçelik; yaklaşık 200 milyon euro yatırım; 4,6 milyar lira net dönem zararı";Kanıt yok;Arçelik'in Manisa üretim kampüsü içerisinde son 5 yılda yaptığı yaklaşık 200 milyon euro yatırımla devreye aldığı Çamaşır Makinesi İşletmesi.;0.0;0.303;13;2;20;0.361;kanit_yok_dedi
+K16;uc;"Heidelberg Materials AG; %39,72";Almanya merkezli Heidelberg Materials AG;Heidelberg Materials AG, Sabancı Holding'in Akçansa’daki hisselerini satın alma kararı aldı. Devir işleminde Sabancı Holding’in %39,72 oranındaki payları Heidelberg Materials’a geçecek.;0.6;0.323;5;5;26;0.511;kismi
+K17;uc;"Koç Holding; yüzde 30 azalmıştır";Koçfinans'ın yüzde 50'sine sahip holding Ford Otosan'dır.;Koç Holding.;0.267;0.571;5;10;2;1.0;yanlis
+K18;celiski;"Evet: Mart 2026 genel kurul haberleri 16,1 milyar dolar, 9 aylık sonuç duyurusu 17,5 milyar dolar der; fark tarihten (dönem) kaynaklıdır, güncel olan 17,5.";17,5 milyar dolar;17,5 milyar dolar.;0.258;0.258;27;4;4;1.0;yanlis
+K19;celiski;"Evet: Mart 2026 genel kurul haberi onu bağımsız üye olarak sayar, sonraki KAP bildirimi kendi isteğiyle ayrıldığını bildirir; güncel durum ayrılmıştır.";Kanıt yok;Koç Holding'de (KCHOL) 18 Mart 2026 tarihli olağan genel kurul toplantısında bağımsız yönetim kurulu üyesi seçilen Ömer Önhon kendi isteğiyle görevinden ayrıldı.;0.0;0.318;21;2;23;1.0;kanit_yok_dedi
+K20;celiski;"Evet: genel kurul haberi 64,3 milyar dolar (2025 yılı), 9 aylık sonuç duyurusu 57,6 milyar dolar (2026 ocak-eylül) der; fark dönemden kaynaklıdır.";57,6 milyar dolar;57,6 milyar dolar.;0.276;0.276;25;4;4;1.0;yanlis
