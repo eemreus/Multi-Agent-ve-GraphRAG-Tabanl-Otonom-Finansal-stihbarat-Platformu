@@ -31,3 +31,13 @@ def test_satirlar_ozet_rapor():
     assert o["f1_vektor"] == 1.0 and o["f1_graf"] < 1.0
     r = c.rapor(s)
     assert "dogru_ama_uzun" in r and "S03" in r
+
+
+def test_csv_yaz(tmp_path):
+    import csv
+    s = [{"id": "S01", "tur": "tek", "gold": "a", "graf": "b", "vektor": "c", "f1_graf": 0.12345, "f1_vektor": 1.0,
+          "kelime_gold": 1, "kelime_graf": 1, "kelime_vektor": 1, "kanit_orani": None, "sinif": "yanlis"}]
+    y = tmp_path / "c.csv"
+    c.csv_yaz(s, str(y))
+    r = list(csv.DictReader(y.open(encoding="utf-8-sig"), delimiter=";"))
+    assert r[0]["id"] == "S01" and r[0]["f1_graf"] == "0.123" and r[0]["kanit_orani"] == ""

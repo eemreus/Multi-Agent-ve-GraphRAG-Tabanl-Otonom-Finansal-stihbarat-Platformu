@@ -108,16 +108,36 @@ def rapor(s: list[dict], en_fazla: int = 12) -> str:
     return "\n".join(L) + "\n"
 
 
+CSV_SUTUNLAR = ("id", "tur", "gold", "graf", "vektor", "f1_graf", "f1_vektor", "kelime_gold", "kelime_graf",
+                "kelime_vektor", "kanit_orani", "sinif")
+
+
+def csv_yaz(satirlar: list[dict], yol: str) -> None:
+    """Tüm soruların kısa cevapları tek dosyada (sayfa metni yok, repoya konabilir)."""
+    import csv
+    with open(yol, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f, delimiter=";")
+        w.writerow(CSV_SUTUNLAR)
+        for x in satirlar:
+            w.writerow([round(x[k], 3) if isinstance(x[k], float) else (x[k] if x[k] is not None else "")
+                        for k in CSV_SUTUNLAR])
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Cevap tarafı hata analizi")
     ap.add_argument("--graf", default="results/graphrag.json")
     ap.add_argument("--vektor", default="results/vektor-sonuc.json")
     ap.add_argument("--erisim", default="results/erisim.json")
     ap.add_argument("--yaz")
+    ap.add_argument("--csv", help="40 sorunun tüm cevaplarını CSV olarak yaz (ör. results/cevap-analizi.csv)")
     a = ap.parse_args(argv)
     oku = lambda y: json.loads(Path(y).read_text(encoding="utf-8"))
     erisim = oku(a.erisim) if Path(a.erisim).exists() else None
-    metin = rapor(satirlar_olustur(oku(a.graf), oku(a.vektor), erisim))
+    satirlar = satirlar_olustur(oku(a.graf), oku(a.vektor), erisim)
+    metin = rapor(satirlar)
+    if a.csv:
+        csv_yaz(satirlar, a.csv)
+        print(f"yazıldı: {a.csv}")
     if a.yaz:
         Path(a.yaz).write_text(metin, encoding="utf-8")
         print(f"yazıldı: {a.yaz}")
