@@ -6,6 +6,7 @@ import argparse
 import csv
 import json
 import os
+import time
 from pathlib import Path
 
 from src.graf.extractor import ollama_generate
@@ -19,8 +20,11 @@ def sorular() -> list[dict]:
 
 
 def kaynak_metinleri() -> dict[str, str]:
-    manifest = json.loads(Path("data/test_seti/manifest.json").read_text(encoding="utf-8"))["sayfalar"]
-    return {p["id"]: next(Path("data/ham").glob(f"*/{p['id']}.txt")).read_text(encoding="utf-8") for p in manifest}
+    """Atıf denetiminde kullanılan kaynak havuzu: data/ham altındaki TÜM sayfalar. Eskiden yalnızca test setinin 40
+    sayfası vardı; hibrit erişim havuzdaki başka bir sayfaya atıf yapınca "kaynak yok" diye uydurma sayılıyor ve
+    oran %21,9 çıkıyordu (ölçüm hatası, gerçek uydurma değil)."""
+    return {p.stem: p.read_text(encoding="utf-8") for p in sorted(Path("data/ham").rglob("*.txt"))
+            if not p.name.startswith("_")}
 
 
 def sayfa_okuyucu():
@@ -34,27 +38,53 @@ def sayfa_okuyucu():
     return oku
 
 
-def calistir(query, generate, qs: list[dict], sayfa_metni=None) -> dict:
+def calistir(query, generate, qs: list[dict], sayfa_metni=None, ek_sayfalar=None, pasaj_fn=None) -> dict:
+    """Her soru ayrı denenir: tek soruda model/graf hatası olursa ölçüm durmaz, o soru "hata" alanıyla kaydedilir
+    (cevabı boş sayılır, F1 0 olur) ve sonuç dosyasında görünür. Bağlantı hatasının sessizce "Kanıt yok" sayılıp
+    ölçümü bozması engellenir."""
     sonuc = []
     for r in qs:
-        s = cevapla(query, r["soru"], generate, sayfa_metni)
-        sonuc.append({"id": r["no"], "tur": r["tur"], "gold": r["cevap"],
-                      "graph": {"answer": s.cevap, "latency_ms": s.gecikme_ms, "citations": s.atiflar,
-                                "kanit_sayisi": s.kanit_sayisi, "atilan_atif": s.atilan_atif}})
+        t0 = time.perf_counter()
+        try:
+            s = cevapla(query, r["soru"], generate, sayfa_metni, ek_sayfalar=ek_sayfalar, pasaj_fn=pasaj_fn)
+            graph = {"answer": s.cevap, "latency_ms": s.gecikme_ms, "citations": s.atiflar,
+                     "kanit_sayisi": s.kanit_sayisi, "atilan_atif": s.atilan_atif}
+        except Exception as e:
+            from src.hatalar import siniflandir
+            graph = {"answer": "", "latency_ms": (time.perf_counter() - t0) * 1000, "citations": [],
+                     "kanit_sayisi": 0, "atilan_atif": 0, "hata": siniflandir(e)}
+        sonuc.append({"id": r["no"], "tur": r["tur"], "gold": r["cevap"], "graph": graph})
     return {"questions": sonuc}
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(); ap.add_argument("--limit", type=int); a = ap.parse_args(argv)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--limit", type=int)
+    ap.add_argument("--hibrit", action="store_true",
+                    help="graf sayfalarına vektör aramasının sayfalarını ekle (sonuç results/graphrag-hibrit.json)")
+    ap.add_argument("--gomme", action="store_true",
+                    help="aday sayfa parçalarını gömme benzerliğiyle sırala (sonuç results/graphrag-gomme.json)")
+    a = ap.parse_args(argv)
     model = os.getenv("OLLAMA_MODEL", "llama3.1:8b")
     gen = lambda p: ollama_generate(p, model, os.getenv("OLLAMA_URL", "http://localhost:11434"))
     _, driver = neo4j_runner(os.getenv("NEO4J_URI", "bolt://localhost:7687"), os.getenv("NEO4J_USER", "neo4j"),
                              os.getenv("NEO4J_PASSWORD", "paragoz-dev-sifre"))
-    out = calistir(neo4j_reader(driver), gen, sorular()[: a.limit], sayfa_okuyucu())
+    ek_sayfalar = pasaj_fn = None
+    if a.hibrit or a.gomme:
+        from src.graphrag.pipeline import pasaj_sec_gomme
+        from src.rag import vektor
+        indeks = vektor.Indeks.kur(vektor.sayfalari_yukle("data/ham"))
+        if a.hibrit:
+            ek_sayfalar = lambda soru: list(dict.fromkeys(p.source_id for p in indeks.ara(soru, 6)))
+        if a.gomme:
+            pasaj_fn = lambda soru, adaylar: pasaj_sec_gomme(soru, adaylar, indeks.ara)
+    out = calistir(neo4j_reader(driver), gen, sorular()[: a.limit], sayfa_okuyucu(), ek_sayfalar, pasaj_fn)
     out["sources"] = kaynak_metinleri()
     Path("results").mkdir(exist_ok=True)
-    Path("results/graphrag.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"{len(out['questions'])} soru yazıldı: results/graphrag.json")
+    yol = "results/graphrag" + ("-hibrit" if a.hibrit else "") + ("-gomme" if a.gomme else "") + ".json"
+    Path(yol).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    hatali = sum(1 for q in out["questions"] if q["graph"].get("hata"))
+    print(f"{len(out['questions'])} soru yazıldı: {yol}" + (f" ({hatali} soruda hata, sonuçta 'hata' alanı var)" if hatali else ""))
     driver.close()
     return 0
 

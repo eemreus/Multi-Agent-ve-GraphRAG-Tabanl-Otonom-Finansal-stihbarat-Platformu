@@ -5,6 +5,7 @@ Akış (docs/flow-varlik-iliski-cikarimi.md): parçala -> JSON iste -> şema do�
 """
 from __future__ import annotations
 
+import os
 import json
 import re
 from dataclasses import dataclass, field
@@ -130,13 +131,16 @@ def ollama_generate(prompt: str, model: str = "llama3.1:8b", url: str = "http://
 
 
 def ollama_generate_ayrintili(prompt: str, model: str = "llama3.1:8b",
-                              url: str = "http://localhost:11434") -> tuple[str, int, int]:
-    """(cevap, girdi tokenı, çıktı tokenı). Token sayıları Ollama yanıtındaki prompt_eval_count ve eval_count."""
+                              url: str = "http://localhost:11434",
+                              zaman_asimi: float | None = None) -> tuple[str, int, int]:
+    """(cevap, girdi tokenı, çıktı tokenı). Token sayıları Ollama yanıtındaki prompt_eval_count ve eval_count.
+    zaman_asimi (sn): verilmezse OLLAMA_TIMEOUT_SN, o da yoksa 240. Süre aşılırsa requests.Timeout fırlar
+    (API bunu 504 'model_zaman_asimi' olarak bildirir)."""
     r = requests.post(
         f"{url}/api/generate",
         json={"model": model, "prompt": prompt, "stream": False, "format": "json",
               "options": {"temperature": 0, "num_predict": 1500, "num_ctx": 8192, "repeat_penalty": 1.1}},
-        timeout=240,
+        timeout=zaman_asimi or float(os.getenv("OLLAMA_TIMEOUT_SN", "240")),
     )
     r.raise_for_status()
     d = r.json()

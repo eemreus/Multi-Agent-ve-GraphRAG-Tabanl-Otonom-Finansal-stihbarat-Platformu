@@ -21,7 +21,7 @@ Bu tablo **öneridir**. Hafta 3'teki baseline çalışmasında ve Hafta 4'teki b
 | Cache ve kuyruk | Redis | Sık sorulan graf ilişkileri için önbellek, hata kuyruğu, hafif görev kuyruğu | Memcached |
 | Kimlik doğrulama | JWT (web) + API anahtarı (harici yazılım) | Basit ve FastAPI ile hazır entegre | OAuth2 sağlayıcıları |
 | Frontend | React + TypeScript (Vite) | Bileşen yapısı canlı ilerleme ve rapor ekranları için uygun | Next.js, Vue |
-| Arayüz stili | Tailwind CSS | Figma prototipinden hızlı arayüz çıkarmak için | MUI |
+| Arayüz stili | Düz CSS (değişkenli) | Hafta 5'te Tailwind yerine seçildi, gerekçe `12-teknoloji-kararlari.md` içinde | Tailwind CSS, MUI |
 | Graf görselleştirme | Cytoscape.js | Bilgi grafiği gezgini ekranı için | react-force-graph, vis-network |
 | Kapsayıcı | Docker + Docker Compose | Tüm servisler tek komutla kalkar, Hafta 8 deploy için (İP3) | Podman |
 | Deploy | AWS veya GCP'de tek sanal makine, ya da yerel sunucu | İş planındaki tanım, küçük ölçekte yeterli | Render, Railway |

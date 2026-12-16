@@ -1,0 +1,88 @@
+{
+ "model": "llama3.1:8b",
+ "deney1": {
+  "durum": "olculdu",
+  "satirlar": [
+   {
+    "tur": "Tek adım",
+    "soru": 10,
+    "graphrag": 0.824,
+    "vektor": 0.967,
+    "fark": -0.143,
+    "kazanc_yuzde": -14.8
+   },
+   {
+    "tur": "İki adım",
+    "soru": 15,
+    "graphrag": 0.461,
+    "vektor": 0.486,
+    "fark": -0.025,
+    "kazanc_yuzde": -5.1
+   },
+   {
+    "tur": "Üç adım",
+    "soru": 10,
+    "graphrag": 0.196,
+    "vektor": 0.232,
+    "fark": -0.036,
+    "kazanc_yuzde": -15.5
+   },
+   {
+    "tur": "Çelişki",
+    "soru": 5,
+    "graphrag": 0.123,
+    "vektor": 0.219,
+    "fark": -0.096,
+    "kazanc_yuzde": -43.8
+   },
+   {
+    "tur": "Tümü",
+    "soru": 40,
+    "graphrag": 0.443,
+    "vektor": 0.509,
+    "fark": -0.066,
+    "kazanc_yuzde": -13.0
+   }
+  ]
+ },
+ "deney2": {
+  "durum": "olculdu",
+  "satirlar": [
+   {
+    "derinlik": 1,
+    "soru": 10,
+    "f1": 0.566,
+    "ortalama_sn": 11.1
+   },
+   {
+    "derinlik": 2,
+    "soru": 10,
+    "f1": 0.666,
+    "ortalama_sn": 10.3
+   },
+   {
+    "derinlik": 3,
+    "soru": 10,
+    "f1": 0.666,
+    "ortalama_sn": 9.8
+   }
+  ]
+ },
+ "deney3": {
+  "durum": "olculdu",
+  "satirlar": [
+   {
+    "durum": "Önbellek kapalı (ikinci sorgu)",
+    "ortalama_sn": 9.87,
+    "model_cagrisi": 10
+   },
+   {
+    "durum": "Önbellek açık (ikinci sorgu)",
+    "ortalama_sn": 1.42,
+    "model_cagrisi": 2
+   }
+  ]
+ },
+ "sure_dk": 10.4,
+ "soru_sayisi": 10
+}

@@ -9,6 +9,7 @@ from db.sql_calistir import dosya_oku, deyimlere_bol
 
 KOK = Path(__file__).resolve().parent.parent
 SQL = (KOK / "db/sql/0001_ilk_sema.sql").read_text(encoding="utf-8")
+SQL_0002 = (KOK / "db/sql/0002_arastirma_gecmisi.sql").read_text(encoding="utf-8")
 ANAHTAR = {"PRIMARY", "UNIQUE", "CHECK", "FOREIGN", "CONSTRAINT", "REFERENCES", "DEFAULT", "NOT", "ON"}
 
 
@@ -22,6 +23,9 @@ def sql_tablolari() -> dict[str, set[str]]:
                     and not satir.startswith("     "):
                 kolonlar.add(ilk)
         sonuc[ad] = kolonlar
+    # sonraki migration'ların ALTER TABLE ... ADD COLUMN ile eklediği kolonlar
+    for ad, govde in re.findall(r"ALTER TABLE (\w+)\s+(.*?);", SQL_0002, re.S):
+        sonuc[ad] |= set(re.findall(r"ADD COLUMN (\w+)", govde))
     return sonuc
 
 
@@ -41,6 +45,14 @@ def test_deyim_bolucu_plpgsql_blogunu_bozmaz():
     assert len(islev) == 1 and "END IF;" in islev[0] and islev[0].rstrip().endswith("LANGUAGE plpgsql;")
     assert len(deyimler) == 24  # 16 tablo + 6 indeks + 1 işlev + 1 tetikleyici
     assert len(dosya_oku("0001_ilk_sema_geri.sql")) == 3
+
+
+def test_0002_gecmis_alanlarini_ekler_ve_geri_alir():
+    deyimler = dosya_oku("0002_arastirma_gecmisi.sql")
+    assert len(deyimler) == 2 and deyimler[0].startswith("ALTER TABLE research_sessions")
+    assert sql_tablolari()["research_sessions"] >= {"title", "note", "method", "depth", "result", "latency_ms"}
+    geri = dosya_oku("0002_arastirma_gecmisi_geri.sql")
+    assert len(geri) == 2 and "DROP COLUMN IF EXISTS title" in geri[1]
 
 
 def test_modeller_sql_ile_ayni_tablo_ve_kolonlara_sahip():

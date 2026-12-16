@@ -55,3 +55,10 @@ Bu belge dört açık kararı gerekçesiyle kayda geçirir. Her karar için seç
 
 - [x] Sıla
 - [x] Emre
+
+## Hafta 5: arayüzde Tailwind yerine düz CSS
+
+- **Karar:** `frontend/src/stil.css` tek dosya, renkler ve ölçüler CSS değişkenleri (`--vurgu`, `--panel` ...).
+- **Neden:** Tailwind kurulumu (PostCSS, yapılandırma, derleme eklentisi) bu hafta ek bir bağımlılık ve hata kaynağıydı. Ekran sayısı 7 ve tek kişi yazdığı için tek stil dosyası yeterli.
+- **Bedel:** Bileşen başına yardımcı sınıf yok, yeni ekran eklerken sınıf adlarını elle yazmak gerekir. Ekran sayısı belirgin artarsa Tailwind'e geçmek kolaydır, değişkenler Figma renklerinden zaten alındı.
+- **Kapsam dışı:** Önceki karar tablosundaki (`08-teknoloji-yigini.md`) React + TypeScript + Vite ve Cytoscape.js seçimleri aynen korundu.

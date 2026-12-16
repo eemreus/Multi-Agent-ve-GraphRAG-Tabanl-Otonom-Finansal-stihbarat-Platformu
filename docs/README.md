@@ -57,3 +57,8 @@ Detaylı iş bölümü: [TASK_DISTRIBUTION.md](TASK_DISTRIBUTION.md)
 - Diyagramlar Mermaid ile yazılır, GitHub üzerinde doğrudan görüntülenir. Use case diyagramı okunabilirlik için Graphviz ile üretilmiştir (`docs/img/`).
 - Her kişi kendi branch'inde çalışır (`feat/emre-...`, `feat/sila-...`), Pull Request ile `main`'e birleştirir. Böylece iki kişinin commit'i de görünür.
 - Commit mesajı formatı: `docs: use case diyagramı eklendi`
+
+## Hafta 6 – AI Entegrasyonu
+
+[Model entegrasyonu, girdi doğrulama ve hata yönetimi, veritabanı kayıtları, hata analizi](15-ai-entegrasyonu.md).
+
