@@ -255,11 +255,53 @@ def pasaj_sec_gomme(soru: str, sayfalar: list[str], ara: Callable[..., list], n:
     return [(p.source_id, p.text) for p in ara(soru, n, sayfalar)] if sayfalar else []
 
 
+SADE_PROMPT = kural_ekle("""Aşağıdaki kaynak parçalarına dayanarak soruyu yanıtla.
+Yalnızca parçalardaki bilgiyi kullan.
+Parçalarda cevap yoksa sadece "Bilgi yok" yaz.
+{bicim}
+{iliskiler}
+KAYNAK PARÇALARI:
+{pasajlar}
+
+SORU: {soru}
+CEVAP:""")
+MODLAR = ("json", "sade", "sade_iliski")
+
+
+def _cumleler(metin: str) -> list[str]:
+    return [c.strip() for c in re.split(r"(?<=[.!?])\s+|\n+", metin) if len(c.strip()) >= 12]
+
+
+def atif_turet(cevap: str, pasajlar: list[tuple[str, str]], sayfa_metni, en_fazla: int = 3) -> list[dict]:
+    """Düz metin cevap için atıfları KAYNAKTAN türetir: cevabın her parçası (";" ile ayrılmış) için pasajlardaki en çok
+    örtüşen cümle (en az %60) seçilir. Modelin ürettiği bir atıf olmadığından uydurma mümkün değil; cümle sayfada
+    birebir bulunur (alinti_bul). Bu bir "model şuna dayandım dedi" değil, "cevap şu cümleyle destekleniyor" bilgisidir."""
+    atiflar, goruldu = [], set()
+    for parca in [p for p in re.split(r"[;\n]", cevap) if p.strip()]:
+        hedef = set(_duz(parca).split())
+        if not hedef:
+            continue
+        en_iyi = None
+        for sid, metin in pasajlar:
+            for c in _cumleler(metin):
+                oran = len(hedef & set(_duz(c).split())) / len(hedef)
+                if oran >= 0.6 and (en_iyi is None or oran > en_iyi[0]):
+                    en_iyi = (oran, sid, c)
+        if en_iyi and (en_iyi[1], en_iyi[2]) not in goruldu:
+            _, sid, c = en_iyi
+            birebir = alinti_bul(c, sayfa_metni(sid)) if sayfa_metni else c
+            if birebir:
+                goruldu.add((sid, c))
+                atiflar.append({"source_id": sid, "quote": birebir})
+    return atiflar[:en_fazla]
+
+
 def cevapla(query: Callable, soru: str, generate: Callable[[str], str],
             sayfa_metni: Callable[[str], str | None] | None = None,
             derinlik: int = VARSAYILAN_DERINLIK,
             ek_sayfalar: Callable[[str], list[str]] | None = None,
-            pasaj_fn: Callable[[str, list[str]], list[tuple[str, str]]] | None = None) -> Sonuc:
+            pasaj_fn: Callable[[str, list[str]], list[tuple[str, str]]] | None = None,
+            mod: str = "json") -> Sonuc:
     """ek_sayfalar(soru) -> sayfa kimlikleri: hibrit erişim. Graftan gelen aday sayfalara vektör aramasının
     bulduğu sayfalar eklenir (hata analizi: vektör RAG doğru sayfayı 37/40, graf atıfları 14/40 soruda içeriyor)."""
     t0 = time.perf_counter()
@@ -274,6 +316,15 @@ def cevapla(query: Callable, soru: str, generate: Callable[[str], str],
     if not satirlar and not pasajlar:
         return Sonuc(KANIT_YOK, [], (time.perf_counter() - t0) * 1000, 0, adlar)
     pasaj_metni = "\n\n".join(f"[{sid}] {t}" for sid, t in pasajlar) or "(yok)"
+    if mod in ("sade", "sade_iliski"):
+        # Sade mod: vektör RAG ile aynı türde düz istem (JSON ve atıf üretme yükü yok); atıf kaynaktan türetilir.
+        # Hata analizi: JSON + graf ilişkileri + atıf istemi 8B modelde yanlış varlık ve "Kanıt yok" kayıplarına yol açtı.
+        iliski = ("GRAF İLİŞKİLERİ (yardımcı bilgi):\n" + kanit_metni(satirlar) + "\n") if (mod == "sade_iliski" and satirlar) else ""
+        ham = generate(SADE_PROMPT.format(soru=soru, pasajlar=pasaj_metni, iliskiler=iliski)).strip()
+        if not ham or ham.lower().startswith(("bilgi yok", "kanıt yok")):
+            return Sonuc(KANIT_YOK, [], (time.perf_counter() - t0) * 1000, len(satirlar) + len(pasajlar), adlar)
+        return Sonuc(ham, atif_turet(ham, pasajlar, sayfa_metni), (time.perf_counter() - t0) * 1000,
+                     len(satirlar) + len(pasajlar), adlar, 0)
     ham = generate(CEVAP_PROMPT.format(soru=soru, pasajlar=pasaj_metni, kanitlar=kanit_metni(satirlar) or "(yok)"))
     # Yalnızca modelin bozuk çıktısı "Kanıt yok"a düşer (cikti_ayikla). Model servisine ulaşılamaması gibi hatalar
     # yukarı fırlar (API 503/502 verir): aksi halde Ollama kapalıyken bile 0,8 sn'de "Kanıt yok" dönüp gerçek

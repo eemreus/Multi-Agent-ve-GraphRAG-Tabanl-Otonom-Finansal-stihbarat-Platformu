@@ -275,3 +275,31 @@ yanlış unvan) ve "Kanıt yok" diyen 5 soru. Bunlardan S14, K15, K16, S20 gibi 
 iki kaynak çelişiyorsa "Evet:" ile başla). Örnekler uydurma şirketlerden alınmıştır. Dikkat: kural bu 40 soruya bakılarak
 yazıldı, bu yüzden ölçülen kazanç iyimser olabilir. Etkisi `degerlendir` ve vektör RAG yeniden çalıştırılarak ölçülür
 (HAT_SURUMU 5, eski önbellek geçersiz).
+
+### v5 sonucu (ortak biçim kuralı): vektör RAG yükseldi, GraphRAG yükselmedi
+
+| | F1 | Ortalama kelime |
+|---|---|---|
+| Vektör RAG (v4 → v5) | 0,509 → **0,585** | 8,6 → 5,4 |
+| GraphRAG (v4 → v5) | 0,443 → **0,444** | 6,9 → 4,1 |
+
+F1 farkı −%13'ten **−%24**'e düştü (hedef ≥ +%20). Kural vektör RAG'e yaradı, GraphRAG'e yaramadı. GraphRAG'in yeni
+cevaplarında kısalma var ama doğruluk artmadı: yanlış varlık ("Mustafa Özturan; Arçelik", "KUES", "Alex Cruz; THY"),
+başka sorunun değeri ("49,12" cevabı %100 sorusuna) ve eskiden doğru olan S01'de "Kanıt yok". Yorum: GraphRAG istemi
+vektör RAG'inkinden çok daha yüklü (pasajlar + graf ilişkileri + JSON biçimi + atıf kopyalama). 8B model bu yükte
+ilişki satırlarındaki başka varlıklara kayıyor. Bu henüz kanıtlanmış değil, bir sonraki deney bunu ayırır.
+p95 gecikme bu koşuda 36,6 sn (önceki 17,5 sn); sebep araştırılacak (GPU aynı anda başka işle meşgul olabilir).
+
+### v6 deneyi: sade mod (ablation)
+
+`python -m src.graphrag.degerlendir --mod sade` ve `--mod sade_iliski`:
+
+| Mod | İstem | Atıf |
+|---|---|---|
+| json (şimdiki) | pasajlar + graf ilişkileri + JSON | model kopyalar, kaynakta doğrulanır |
+| sade | yalnızca graf seçimli pasajlar, vektör RAG ile aynı düz istem | cevaba en çok örtüşen cümle kaynaktan türetilir (`atif_turet`) |
+| sade_iliski | sade + graf ilişkileri istemde | aynı |
+
+Sade modda atıf modelden gelmez, kaynaktan türetilir (uydurma mümkün değil ama "model şuna dayandı" bilgisi de değildir).
+Sonuçlar `results/graphrag-sade.json` ve `results/graphrag-sade-iliski.json`. Varsayılan mod ölçüm sonucuna göre seçilir
+(`GRAPHRAG_MOD`).

@@ -53,3 +53,23 @@ def test_cevap_bicimi_iki_istemde_ve_bicimlendirme_calisir():
     p = CEVAP_PROMPT.format(soru="S?", pasajlar="P", kanitlar="K")
     assert "SORU: S?" in p and '"atiflar"' in p and "{" in p
     assert "SORU: Q" in PROMPT.format(baglam="B", soru="Q")
+
+
+def test_atif_turet_ve_sade_mod():
+    from src.graphrag.pipeline import KANIT_YOK, atif_turet, cevapla
+    sayfa = ("Şirketin toplam 500 milyon TL tutarındaki sermayesinin %52,81 oranı Esas Holding A.Ş.'ye aittir. "
+             "Başka bir cümle burada yer alır ve alakasızdır.")
+    pasajlar = [("p1", sayfa)]
+    okuyucu = lambda sid: sayfa
+    a = atif_turet("%52,81 Esas Holding", pasajlar, okuyucu)
+    assert len(a) == 1 and a[0]["source_id"] == "p1" and "Esas Holding" in a[0]["quote"] and a[0]["quote"] in sayfa
+    assert atif_turet("tamamen alakasız yanıt", pasajlar, okuyucu) == []
+
+    def query(q, p):
+        return []
+    # sade mod: graf kanıtı yok, pasaj var -> düz cevap + türetilmiş atıf
+    s = cevapla(query, "Esas pay?", lambda p: "%52,81", okuyucu, 2,
+                ek_sayfalar=lambda soru: ["p1"], mod="sade")
+    assert s.cevap == "%52,81" and s.atiflar and s.atilan_atif == 0
+    s = cevapla(query, "Esas pay?", lambda p: "Bilgi yok.", okuyucu, 2, ek_sayfalar=lambda soru: ["p1"], mod="sade")
+    assert s.cevap == KANIT_YOK and s.atiflar == []
