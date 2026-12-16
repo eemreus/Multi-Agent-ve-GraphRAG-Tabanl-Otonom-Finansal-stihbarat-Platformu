@@ -108,5 +108,5 @@ hata analizi, **grafikli deney ekranı**. Hazırlık yukarıdaki Hafta 5 listesi
 Beklenen sorular:
 
 - **"Bu grafik pasta grafiği mi?"** Hayır: gruplu çubuk grafik. Bağımlılık eklemeden elle SVG olarak çiziyoruz (`frontend/src/bilesenler/Grafik.tsx`). Cevapların dağılımı için pasta yerine yığılmış yatay çubuk kullandık, çünkü parçaların sayısı okunaklı kalıyor.
-- **"Neden F1 hedefi tutmadı?"** Hata analizi: yanlışların çoğu (14/40) doğru sayfaya ulaşılamadığından. Yerel 8B model ve anahtar sözcüklü pasaj seçimi darboğaz. Bunu `python -m src.olcum.erisim` ile cevap üretmeden de ölçüyoruz.
+- **"Neden F1 hedefi tutmadı?"** Hata analizi: yanlışların çoğu (14/40) doğru sayfaya ulaşılamadığından. (Düzeltme: sonraki erişim ölçümü doğru sayfanın pasajlarda 39/40 soruda bulunduğunu gösterdi; kayıp cevap üretiminde.) Eski not: Yerel 8B model ve anahtar sözcüklü pasaj seçimi darboğaz. Bunu `python -m src.olcum.erisim` ile cevap üretmeden de ölçüyoruz.
 - **"Hibrit denediniz mi?"** Evet, F1 0,425 ile daha kötü çıktı (docs/15), bu yüzden kapalı; ölçümü olumsuz sonuç olarak raporladık.
