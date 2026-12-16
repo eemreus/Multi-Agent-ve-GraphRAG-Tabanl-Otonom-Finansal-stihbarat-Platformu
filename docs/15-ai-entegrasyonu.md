@@ -290,16 +290,23 @@ vektör RAG'inkinden çok daha yüklü (pasajlar + graf ilişkileri + JSON biçi
 ilişki satırlarındaki başka varlıklara kayıyor. Bu henüz kanıtlanmış değil, bir sonraki deney bunu ayırır.
 p95 gecikme bu koşuda 36,6 sn (önceki 17,5 sn); sebep araştırılacak (GPU aynı anda başka işle meşgul olabilir).
 
-### v6 deneyi: sade mod (ablation)
+### v6 sonucu: sade mod daha kötü (ablation, olumsuz sonuç)
 
-`python -m src.graphrag.degerlendir --mod sade` ve `--mod sade_iliski`:
+`python -m src.graphrag.degerlendir --mod sade` ve `--mod sade_iliski` (düz vektör tarzı istem, atıf kaynaktan türetilir):
 
-| Mod | İstem | Atıf |
-|---|---|---|
-| json (şimdiki) | pasajlar + graf ilişkileri + JSON | model kopyalar, kaynakta doğrulanır |
-| sade | yalnızca graf seçimli pasajlar, vektör RAG ile aynı düz istem | cevaba en çok örtüşen cümle kaynaktan türetilir (`atif_turet`) |
-| sade_iliski | sade + graf ilişkileri istemde | aynı |
+| Mod | İstem | F1 | Vektör RAG F1 | Uydurma atıf | p95 |
+|---|---|---|---|---|---|
+| json (şimdiki) | pasajlar + graf ilişkileri + JSON | 0,444 | 0,585 | %0 | 36,6 sn |
+| sade | yalnızca graf seçimli pasajlar | 0,339 | 0,585 | %0 | 95,6 sn |
+| sade_iliski | sade + graf ilişkileri | 0,328 | 0,585 | %0 | 87,2 sn |
 
-Sade modda atıf modelden gelmez, kaynaktan türetilir (uydurma mümkün değil ama "model şuna dayandı" bilgisi de değildir).
-Sonuçlar `results/graphrag-sade.json` ve `results/graphrag-sade-iliski.json`. Varsayılan mod ölçüm sonucuna göre seçilir
-(`GRAPHRAG_MOD`).
+"İstem fazla yüklü, sadeleştirince düzelir" hipotezi **çürüdü**: sadeleştirmek F1'i düşürdü. Sade modda atıf modelden
+gelmez, kaynaktan türetilir (`atif_turet`); bu "model şuna dayandı" bilgisi değildir. Varsayılan mod `json` kalır.
+
+Ölçüm koşulları: graf 40 test sayfasından kuruludur (250 düğüm: 112 şirket, 85 kişi, 28 yer, 17 olay, 8 ölçüt; 204 ilişki;
+`data/cikarim` içinde 40 dosya). Tam korpus ingest'i (`--sirket hepsi`) henüz çalıştırılmadı. Gecikme koşudan koşuya
+17 → 36 → 95 sn arasında değişti ve sebebi bilinmiyor (aynı anda çalışan başka bir süreç bulunmadı; makinede yalnızca
+başka bir derse ait Jupyter çekirdeği vardı). Bu yüzden p95 sayıları güvenilir değildir; F1 gecikmeden bağımsızdır.
+
+**Bu aşamadaki dürüst sonuç:** üç farklı istem tasarımı GraphRAG'i vektör RAG'in (0,585) altından çıkaramadı. Aynı model
+ve aynı korpusla, bu test setinde graf bir doğruluk avantajı sağlamıyor; hedeflenen +%20 gerçekçi görünmüyor.
