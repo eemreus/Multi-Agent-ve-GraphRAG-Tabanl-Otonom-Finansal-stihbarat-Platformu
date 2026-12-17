@@ -2,57 +2,57 @@
  "ozet": {
   "anahtar_graf": {
    "n": 40,
-   "sayfa_herhangi": 39,
-   "sayfa_hepsi": 25,
-   "kanit_orani": 0.8856053841991341,
+   "sayfa_herhangi": 23,
+   "sayfa_hepsi": 6,
+   "kanit_orani": 0.760353015040515,
    "turler": {
     "tek": {
      "n": 10,
-     "sayfa_hepsi": 10,
-     "kanit_orani": 1.0
+     "sayfa_hepsi": 3,
+     "kanit_orani": 0.8433712121212121
     },
     "iki": {
      "n": 15,
-     "sayfa_hepsi": 10,
-     "kanit_orani": 0.9406150793650794
+     "sayfa_hepsi": 3,
+     "kanit_orani": 0.7623160173160173
     },
     "uc": {
      "n": 10,
-     "sayfa_hepsi": 2,
-     "kanit_orani": 0.698670634920635
+     "sayfa_hepsi": 0,
+     "kanit_orani": 0.7189066489066489
     },
     "celiski": {
      "n": 5,
-     "sayfa_hepsi": 3,
-     "kanit_orani": 0.8656565656565657
+     "sayfa_hepsi": 0,
+     "kanit_orani": 0.6713203463203463
     }
    }
   },
   "gomme_graf": {
    "n": 40,
-   "sayfa_herhangi": 39,
-   "sayfa_hepsi": 27,
-   "kanit_orani": 0.8863819745069745,
+   "sayfa_herhangi": 28,
+   "sayfa_hepsi": 8,
+   "kanit_orani": 0.7932534305971806,
    "turler": {
     "tek": {
      "n": 10,
-     "sayfa_hepsi": 10,
-     "kanit_orani": 1.0
+     "sayfa_hepsi": 3,
+     "kanit_orani": 0.8322601010101011
     },
     "iki": {
      "n": 15,
-     "sayfa_hepsi": 11,
-     "kanit_orani": 0.9638888888888889
+     "sayfa_hepsi": 4,
+     "kanit_orani": 0.8278625541125542
     },
     "uc": {
      "n": 10,
-     "sayfa_hepsi": 1,
-     "kanit_orani": 0.5996945646945647
+     "sayfa_hepsi": 0,
+     "kanit_orani": 0.6893006993006993
     },
     "celiski": {
      "n": 5,
-     "sayfa_hepsi": 5,
-     "kanit_orani": 1.0
+     "sayfa_hepsi": 1,
+     "kanit_orani": 0.8193181818181818
     }
    }
   },
@@ -119,18 +119,18 @@
    "tur": "tek",
    "strateji": "anahtar_graf",
    "graf_aday_sayisi": 16,
-   "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
-   "kanit_orani": 1.0
+   "sayfa_herhangi": false,
+   "sayfa_hepsi": false,
+   "kanit_orani": 0.8125
   },
   {
    "id": "S01",
    "tur": "tek",
    "strateji": "gomme_graf",
    "graf_aday_sayisi": 16,
-   "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
-   "kanit_orani": 1.0
+   "sayfa_herhangi": false,
+   "sayfa_hepsi": false,
+   "kanit_orani": 0.8125
   },
   {
    "id": "S01",
@@ -155,8 +155,8 @@
    "tur": "tek",
    "strateji": "anahtar_graf",
    "graf_aday_sayisi": 16,
-   "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
+   "sayfa_herhangi": false,
+   "sayfa_hepsi": false,
    "kanit_orani": 1.0
   },
   {
@@ -164,8 +164,8 @@
    "tur": "tek",
    "strateji": "gomme_graf",
    "graf_aday_sayisi": 16,
-   "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
+   "sayfa_herhangi": false,
+   "sayfa_hepsi": false,
    "kanit_orani": 1.0
   },
   {
@@ -191,18 +191,18 @@
    "tur": "tek",
    "strateji": "anahtar_graf",
    "graf_aday_sayisi": 16,
-   "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
-   "kanit_orani": 1.0
+   "sayfa_herhangi": false,
+   "sayfa_hepsi": false,
+   "kanit_orani": 0.45454545454545453
   },
   {
    "id": "S03",
    "tur": "tek",
    "strateji": "gomme_graf",
    "graf_aday_sayisi": 16,
-   "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
-   "kanit_orani": 1.0
+   "sayfa_herhangi": false,
+   "sayfa_hepsi": false,
+   "kanit_orani": 0.45454545454545453
   },
   {
    "id": "S03",
@@ -301,7 +301,7 @@
    "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
    "sayfa_hepsi": false,
-   "kanit_orani": 0.8571428571428572
+   "kanit_orani": 0.7857142857142857
   },
   {
    "id": "S06",
@@ -309,8 +309,8 @@
    "strateji": "gomme_graf",
    "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
-   "kanit_orani": 1.0
+   "sayfa_hepsi": false,
+   "kanit_orani": 0.8928571428571428
   },
   {
    "id": "S06",
@@ -336,8 +336,8 @@
    "strateji": "anahtar_graf",
    "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
-   "kanit_orani": 1.0
+   "sayfa_hepsi": false,
+   "kanit_orani": 0.7666666666666666
   },
   {
    "id": "S07",
@@ -372,8 +372,8 @@
    "strateji": "anahtar_graf",
    "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
-   "kanit_orani": 0.71875
+   "sayfa_hepsi": false,
+   "kanit_orani": 0.5357142857142857
   },
   {
    "id": "S08",
@@ -381,8 +381,8 @@
    "strateji": "gomme_graf",
    "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
-   "kanit_orani": 1.0
+   "sayfa_hepsi": false,
+   "kanit_orani": 0.90625
   },
   {
    "id": "S08",
@@ -407,7 +407,7 @@
    "tur": "iki",
    "strateji": "anahtar_graf",
    "graf_aday_sayisi": 16,
-   "sayfa_herhangi": true,
+   "sayfa_herhangi": false,
    "sayfa_hepsi": false,
    "kanit_orani": 1.0
   },
@@ -516,8 +516,8 @@
    "strateji": "anahtar_graf",
    "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
-   "kanit_orani": 1.0
+   "sayfa_hepsi": false,
+   "kanit_orani": 0.7272727272727273
   },
   {
    "id": "S12",
@@ -525,8 +525,8 @@
    "strateji": "gomme_graf",
    "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
-   "kanit_orani": 1.0
+   "sayfa_hepsi": false,
+   "kanit_orani": 0.7272727272727273
   },
   {
    "id": "S12",
@@ -551,18 +551,18 @@
    "tur": "iki",
    "strateji": "anahtar_graf",
    "graf_aday_sayisi": 16,
-   "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
-   "kanit_orani": 1.0
+   "sayfa_herhangi": false,
+   "sayfa_hepsi": false,
+   "kanit_orani": 0.34285714285714286
   },
   {
    "id": "S13",
    "tur": "iki",
    "strateji": "gomme_graf",
    "graf_aday_sayisi": 16,
-   "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
-   "kanit_orani": 1.0
+   "sayfa_herhangi": false,
+   "sayfa_hepsi": false,
+   "kanit_orani": 0.41428571428571426
   },
   {
    "id": "S13",
@@ -586,25 +586,25 @@
    "id": "S14",
    "tur": "uc",
    "strateji": "anahtar_graf",
-   "graf_aday_sayisi": 0,
+   "graf_aday_sayisi": 16,
    "sayfa_herhangi": false,
    "sayfa_hepsi": false,
-   "kanit_orani": 0.0
+   "kanit_orani": 0.3921957671957672
   },
   {
    "id": "S14",
    "tur": "uc",
    "strateji": "gomme_graf",
-   "graf_aday_sayisi": 0,
-   "sayfa_herhangi": false,
+   "graf_aday_sayisi": 16,
+   "sayfa_herhangi": true,
    "sayfa_hepsi": false,
-   "kanit_orani": 0.0
+   "kanit_orani": 0.8125
   },
   {
    "id": "S14",
    "tur": "uc",
    "strateji": "gomme_birlesik",
-   "graf_aday_sayisi": 0,
+   "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
    "sayfa_hepsi": false,
    "kanit_orani": 0.8125
@@ -613,7 +613,7 @@
    "id": "S14",
    "tur": "uc",
    "strateji": "vektor_k4",
-   "graf_aday_sayisi": 0,
+   "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
    "sayfa_hepsi": false,
    "kanit_orani": 0.7916666666666666
@@ -625,7 +625,7 @@
    "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
    "sayfa_hepsi": false,
-   "kanit_orani": 0.9285714285714286
+   "kanit_orani": 0.843915343915344
   },
   {
    "id": "S15",
@@ -660,8 +660,8 @@
    "strateji": "anahtar_graf",
    "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
-   "kanit_orani": 0.9333333333333333
+   "sayfa_hepsi": false,
+   "kanit_orani": 0.8
   },
   {
    "id": "S16",
@@ -670,7 +670,7 @@
    "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
    "sayfa_hepsi": false,
-   "kanit_orani": 0.8888888888888888
+   "kanit_orani": 0.8555555555555555
   },
   {
    "id": "S16",
@@ -697,7 +697,7 @@
    "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
    "sayfa_hepsi": false,
-   "kanit_orani": 0.8412698412698413
+   "kanit_orani": 1.0
   },
   {
    "id": "S17",
@@ -706,7 +706,7 @@
    "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
    "sayfa_hepsi": false,
-   "kanit_orani": 0.7474747474747474
+   "kanit_orani": 0.6202020202020202
   },
   {
    "id": "S17",
@@ -731,18 +731,18 @@
    "tur": "uc",
    "strateji": "anahtar_graf",
    "graf_aday_sayisi": 16,
-   "sayfa_herhangi": true,
+   "sayfa_herhangi": false,
    "sayfa_hepsi": false,
-   "kanit_orani": 0.7321428571428571
+   "kanit_orani": 0.5579004329004329
   },
   {
    "id": "S18",
    "tur": "uc",
    "strateji": "gomme_graf",
    "graf_aday_sayisi": 16,
-   "sayfa_herhangi": true,
+   "sayfa_herhangi": false,
    "sayfa_hepsi": false,
-   "kanit_orani": 0.4851190476190476
+   "kanit_orani": 0.45914502164502163
   },
   {
    "id": "S18",
@@ -767,18 +767,18 @@
    "tur": "celiski",
    "strateji": "anahtar_graf",
    "graf_aday_sayisi": 16,
-   "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
-   "kanit_orani": 1.0
+   "sayfa_herhangi": false,
+   "sayfa_hepsi": false,
+   "kanit_orani": 0.42857142857142855
   },
   {
    "id": "S19",
    "tur": "celiski",
    "strateji": "gomme_graf",
    "graf_aday_sayisi": 16,
-   "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
-   "kanit_orani": 1.0
+   "sayfa_herhangi": false,
+   "sayfa_hepsi": false,
+   "kanit_orani": 0.5
   },
   {
    "id": "S19",
@@ -803,9 +803,9 @@
    "tur": "celiski",
    "strateji": "anahtar_graf",
    "graf_aday_sayisi": 16,
-   "sayfa_herhangi": true,
+   "sayfa_herhangi": false,
    "sayfa_hepsi": false,
-   "kanit_orani": 0.3282828282828283
+   "kanit_orani": 0.3939393939393939
   },
   {
    "id": "S20",
@@ -839,8 +839,8 @@
    "tur": "tek",
    "strateji": "anahtar_graf",
    "graf_aday_sayisi": 16,
-   "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
+   "sayfa_herhangi": false,
+   "sayfa_hepsi": false,
    "kanit_orani": 1.0
   },
   {
@@ -848,8 +848,8 @@
    "tur": "tek",
    "strateji": "gomme_graf",
    "graf_aday_sayisi": 16,
-   "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
+   "sayfa_herhangi": false,
+   "sayfa_hepsi": false,
    "kanit_orani": 1.0
   },
   {
@@ -875,18 +875,18 @@
    "tur": "tek",
    "strateji": "anahtar_graf",
    "graf_aday_sayisi": 16,
-   "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
-   "kanit_orani": 1.0
+   "sayfa_herhangi": false,
+   "sayfa_hepsi": false,
+   "kanit_orani": 0.5
   },
   {
    "id": "K02",
    "tur": "tek",
    "strateji": "gomme_graf",
    "graf_aday_sayisi": 16,
-   "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
-   "kanit_orani": 1.0
+   "sayfa_herhangi": false,
+   "sayfa_hepsi": false,
+   "kanit_orani": 0.5
   },
   {
    "id": "K02",
@@ -911,18 +911,18 @@
    "tur": "tek",
    "strateji": "anahtar_graf",
    "graf_aday_sayisi": 16,
-   "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
-   "kanit_orani": 1.0
+   "sayfa_herhangi": false,
+   "sayfa_hepsi": false,
+   "kanit_orani": 0.6666666666666666
   },
   {
    "id": "K03",
    "tur": "tek",
    "strateji": "gomme_graf",
    "graf_aday_sayisi": 16,
-   "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
-   "kanit_orani": 1.0
+   "sayfa_herhangi": false,
+   "sayfa_hepsi": false,
+   "kanit_orani": 0.5555555555555556
   },
   {
    "id": "K03",
@@ -947,8 +947,8 @@
    "tur": "tek",
    "strateji": "anahtar_graf",
    "graf_aday_sayisi": 16,
-   "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
+   "sayfa_herhangi": false,
+   "sayfa_hepsi": false,
    "kanit_orani": 1.0
   },
   {
@@ -956,8 +956,8 @@
    "tur": "tek",
    "strateji": "gomme_graf",
    "graf_aday_sayisi": 16,
-   "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
+   "sayfa_herhangi": false,
+   "sayfa_hepsi": false,
    "kanit_orani": 1.0
   },
   {
@@ -1030,7 +1030,7 @@
    "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
    "sayfa_hepsi": false,
-   "kanit_orani": 1.0
+   "kanit_orani": 0.9166666666666667
   },
   {
    "id": "K06",
@@ -1090,16 +1090,16 @@
    "id": "K08",
    "tur": "iki",
    "strateji": "anahtar_graf",
-   "graf_aday_sayisi": 12,
+   "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
-   "kanit_orani": 1.0
+   "sayfa_hepsi": false,
+   "kanit_orani": 0.625
   },
   {
    "id": "K08",
    "tur": "iki",
    "strateji": "gomme_graf",
-   "graf_aday_sayisi": 12,
+   "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
    "sayfa_hepsi": true,
    "kanit_orani": 1.0
@@ -1108,7 +1108,7 @@
    "id": "K08",
    "tur": "iki",
    "strateji": "gomme_birlesik",
-   "graf_aday_sayisi": 12,
+   "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
    "sayfa_hepsi": true,
    "kanit_orani": 1.0
@@ -1117,7 +1117,7 @@
    "id": "K08",
    "tur": "iki",
    "strateji": "vektor_k4",
-   "graf_aday_sayisi": 12,
+   "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
    "sayfa_hepsi": true,
    "kanit_orani": 1.0
@@ -1128,8 +1128,8 @@
    "strateji": "anahtar_graf",
    "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
-   "kanit_orani": 1.0
+   "sayfa_hepsi": false,
+   "kanit_orani": 0.6
   },
   {
    "id": "K09",
@@ -1137,8 +1137,8 @@
    "strateji": "gomme_graf",
    "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
-   "kanit_orani": 1.0
+   "sayfa_hepsi": false,
+   "kanit_orani": 0.85
   },
   {
    "id": "K09",
@@ -1199,18 +1199,18 @@
    "tur": "iki",
    "strateji": "anahtar_graf",
    "graf_aday_sayisi": 16,
-   "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
-   "kanit_orani": 1.0
+   "sayfa_herhangi": false,
+   "sayfa_hepsi": false,
+   "kanit_orani": 0.5681818181818181
   },
   {
    "id": "K11",
    "tur": "iki",
    "strateji": "gomme_graf",
    "graf_aday_sayisi": 16,
-   "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
-   "kanit_orani": 1.0
+   "sayfa_herhangi": false,
+   "sayfa_hepsi": false,
+   "kanit_orani": 0.3522727272727273
   },
   {
    "id": "K11",
@@ -1235,18 +1235,18 @@
    "tur": "iki",
    "strateji": "anahtar_graf",
    "graf_aday_sayisi": 16,
-   "sayfa_herhangi": true,
+   "sayfa_herhangi": false,
    "sayfa_hepsi": false,
-   "kanit_orani": 1.0
+   "kanit_orani": 0.95
   },
   {
    "id": "K12",
    "tur": "iki",
    "strateji": "gomme_graf",
    "graf_aday_sayisi": 16,
-   "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
-   "kanit_orani": 1.0
+   "sayfa_herhangi": false,
+   "sayfa_hepsi": false,
+   "kanit_orani": 0.9
   },
   {
    "id": "K12",
@@ -1273,7 +1273,7 @@
    "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
    "sayfa_hepsi": false,
-   "kanit_orani": 0.8666666666666667
+   "kanit_orani": 0.7974358974358974
   },
   {
    "id": "K13",
@@ -1282,7 +1282,7 @@
    "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
    "sayfa_hepsi": false,
-   "kanit_orani": 0.7333333333333334
+   "kanit_orani": 0.6384615384615384
   },
   {
    "id": "K13",
@@ -1309,7 +1309,7 @@
    "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
    "sayfa_hepsi": false,
-   "kanit_orani": 0.8125
+   "kanit_orani": 0.5892857142857143
   },
   {
    "id": "K14",
@@ -1318,7 +1318,7 @@
    "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
    "sayfa_hepsi": false,
-   "kanit_orani": 0.5863095238095238
+   "kanit_orani": 0.6309523809523809
   },
   {
    "id": "K14",
@@ -1342,25 +1342,25 @@
    "id": "K15",
    "tur": "uc",
    "strateji": "anahtar_graf",
-   "graf_aday_sayisi": 1,
+   "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
    "sayfa_hepsi": false,
-   "kanit_orani": 0.3611111111111111
+   "kanit_orani": 0.75
   },
   {
    "id": "K15",
    "tur": "uc",
    "strateji": "gomme_graf",
-   "graf_aday_sayisi": 1,
+   "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
    "sayfa_hepsi": false,
-   "kanit_orani": 0.3611111111111111
+   "kanit_orani": 0.7222222222222222
   },
   {
    "id": "K15",
    "tur": "uc",
    "strateji": "gomme_birlesik",
-   "graf_aday_sayisi": 1,
+   "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
    "sayfa_hepsi": false,
    "kanit_orani": 0.6519607843137255
@@ -1369,7 +1369,7 @@
    "id": "K15",
    "tur": "uc",
    "strateji": "vektor_k4",
-   "graf_aday_sayisi": 1,
+   "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
    "sayfa_hepsi": false,
    "kanit_orani": 0.5964052287581699
@@ -1379,9 +1379,9 @@
    "tur": "uc",
    "strateji": "anahtar_graf",
    "graf_aday_sayisi": 16,
-   "sayfa_herhangi": true,
+   "sayfa_herhangi": false,
    "sayfa_hepsi": false,
-   "kanit_orani": 0.5111111111111111
+   "kanit_orani": 0.5
   },
   {
    "id": "K16",
@@ -1390,7 +1390,7 @@
    "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
    "sayfa_hepsi": false,
-   "kanit_orani": 0.6074074074074074
+   "kanit_orani": 0.5666666666666667
   },
   {
    "id": "K16",
@@ -1416,8 +1416,8 @@
    "strateji": "anahtar_graf",
    "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
-   "kanit_orani": 1.0
+   "sayfa_hepsi": false,
+   "kanit_orani": 0.9583333333333334
   },
   {
    "id": "K17",
@@ -1425,7 +1425,7 @@
    "strateji": "gomme_graf",
    "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
+   "sayfa_hepsi": false,
    "kanit_orani": 1.0
   },
   {
@@ -1451,9 +1451,9 @@
    "tur": "celiski",
    "strateji": "anahtar_graf",
    "graf_aday_sayisi": 16,
-   "sayfa_herhangi": true,
+   "sayfa_herhangi": false,
    "sayfa_hepsi": false,
-   "kanit_orani": 1.0
+   "kanit_orani": 0.9090909090909092
   },
   {
    "id": "K18",
@@ -1461,8 +1461,8 @@
    "strateji": "gomme_graf",
    "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
-   "kanit_orani": 1.0
+   "sayfa_hepsi": false,
+   "kanit_orani": 0.9090909090909092
   },
   {
    "id": "K18",
@@ -1488,8 +1488,8 @@
    "strateji": "anahtar_graf",
    "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
-   "kanit_orani": 1.0
+   "sayfa_hepsi": false,
+   "kanit_orani": 0.75
   },
   {
    "id": "K19",
@@ -1497,8 +1497,8 @@
    "strateji": "gomme_graf",
    "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
-   "kanit_orani": 1.0
+   "sayfa_hepsi": false,
+   "kanit_orani": 0.6875
   },
   {
    "id": "K19",
@@ -1524,8 +1524,8 @@
    "strateji": "anahtar_graf",
    "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
-   "kanit_orani": 1.0
+   "sayfa_hepsi": false,
+   "kanit_orani": 0.875
   },
   {
    "id": "K20",
@@ -1533,7 +1533,7 @@
    "strateji": "gomme_graf",
    "graf_aday_sayisi": 16,
    "sayfa_herhangi": true,
-   "sayfa_hepsi": true,
+   "sayfa_hepsi": false,
    "kanit_orani": 1.0
   },
   {
