@@ -5,7 +5,7 @@ import os
 
 
 # Atıf doğrulama, istem ya da arama mantığı değişince bir artırılır: Redis'teki eski cevaplar bu sayede geçersiz olur.
-HAT_SURUMU = "4"
+HAT_SURUMU = "5"  # 5: ortak cevap biçimi kuralı (src/cevap_bicimi.py)
 
 
 HIBRIT_PARCA = 6  # hibrit erişimde vektör aramasından alınan parça sayısı
@@ -27,10 +27,17 @@ def gomme_pasaj_acik_mi() -> bool:
     return os.getenv("GRAPHRAG_PASAJ", "anahtar") == "gomme"
 
 
+def cevap_modu() -> str:
+    """GRAPHRAG_MOD: json (varsayılan, modelden JSON + atıf), sade (düz cevap, atıf kaynaktan türetilir) ya da
+    sade_iliski (sade + graf ilişkileri istemde). Ölçülüp kazanç görülmeden varsayılan değişmez."""
+    m = os.getenv("GRAPHRAG_MOD", "json")
+    return m if m in ("json", "sade", "sade_iliski") else "json"
+
+
 def hat_etiketi() -> str:
     """Önbellek anahtarına giren sürüm: model, hat sürümü ve hibrit durumu değişince eski cevaplar geçersiz olur."""
     return f"{model_adi()}:hat{HAT_SURUMU}" + (":hibrit" if hibrit_acik_mi() else "") \
-        + (":gomme" if gomme_pasaj_acik_mi() else "")
+        + (":gomme" if gomme_pasaj_acik_mi() else "") + ("" if cevap_modu() == "json" else f":{cevap_modu()}")
 
 
 def hazirlik_denetimi() -> dict:
@@ -113,7 +120,8 @@ def gercek_cevapla():
             pasaj_fn = None
             if gomme_pasaj_acik_mi():
                 pasaj_fn = lambda q, adaylar: pasaj_sec_gomme(q, adaylar, indeks().ara)
-            s = cevapla(okuyucu, soru, uret, sayfa, derinlik, vektor_sayfalari if hibrit_acik_mi() else None, pasaj_fn)
+            s = cevapla(okuyucu, soru, uret, sayfa, derinlik, vektor_sayfalari if hibrit_acik_mi() else None, pasaj_fn,
+                       cevap_modu())
         s.tokens_in, s.tokens_out = sayac
         return s
     return cevapla_sayarak

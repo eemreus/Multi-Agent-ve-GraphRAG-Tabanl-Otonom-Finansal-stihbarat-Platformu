@@ -22,6 +22,7 @@ from typing import Callable
 
 import requests
 
+from src.cevap_bicimi import kural_ekle
 from src.graf.extractor import chunk_text
 
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
@@ -35,14 +36,16 @@ EmbedFn = Callable[[list[str]], list[list[float]]]
 GenerateFn = Callable[[str], str]
 
 PROMPT = """Aşağıdaki kaynak parçalarına dayanarak soruyu yanıtla.
-Yalnızca parçalardaki bilgiyi kullan. Cevabı en fazla bir cümleyle, gereksiz açıklama olmadan yaz.
+Yalnızca parçalardaki bilgiyi kullan.
 Parçalarda cevap yoksa sadece "Bilgi yok" yaz.
+{bicim}
 
 KAYNAK PARÇALARI:
 {baglam}
 
 SORU: {soru}
 CEVAP:"""
+PROMPT = kural_ekle(PROMPT)
 
 
 @dataclass
