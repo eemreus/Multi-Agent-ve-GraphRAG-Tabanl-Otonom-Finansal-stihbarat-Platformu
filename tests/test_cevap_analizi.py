@@ -14,10 +14,10 @@ def test_pr_ve_sinif():
 
 def test_satirlar_ozet_rapor():
     graf = {"questions": [
-        {"id": "S01", "tur": "tek", "gold": "Esas Holding", "graph": {"answer": "Esas Holding"}},
+        {"id": "S01", "tur": "tek", "gold": "Esas Holding", "graph": {"answer": "Esas Holding", "latency_ms": 1000}},
         {"id": "S02", "tur": "tek", "gold": "Murat Şeker",
          "graph": {"answer": "Yönetim Kurulu Başkanlığına Murat Şeker atanmıştır diye karar verilmiştir"}},
-        {"id": "S03", "tur": "iki", "gold": "yüzde 10", "graph": {"answer": "Kanıt yok"}}]}
+        {"id": "S03", "tur": "iki", "gold": "yüzde 10", "graph": {"answer": "Kanıt yok", "latency_ms": 9000}}]}
     vektor = {"questions": [{"id": "S01", "vector": {"answer": "Esas Holding"}},
                             {"id": "S02", "vector": {"answer": "Murat Şeker"}},
                             {"id": "S03", "vector": {"answer": "yüzde 10"}}]}
@@ -29,6 +29,7 @@ def test_satirlar_ozet_rapor():
     assert o["n"] == 3 and o["kanit_yok"] == 1
     assert o["kanit_pasajda_var"] == 1 and o["kanit_pasajda_var_ama_f1_dusuk"] == 1
     assert o["f1_vektor"] == 1.0 and o["f1_graf"] < 1.0
+    assert o["ms_graf_p95"] == 9000 and o["en_yavas"][0] == ("S03", 9000)
     r = c.rapor(s)
     assert "dogru_ama_uzun" in r and "S03" in r
 
@@ -36,7 +37,7 @@ def test_satirlar_ozet_rapor():
 def test_csv_yaz(tmp_path):
     import csv
     s = [{"id": "S01", "tur": "tek", "gold": "a", "graf": "b", "vektor": "c", "f1_graf": 0.12345, "f1_vektor": 1.0,
-          "kelime_gold": 1, "kelime_graf": 1, "kelime_vektor": 1, "kanit_orani": None, "sinif": "yanlis"}]
+          "kelime_gold": 1, "kelime_graf": 1, "kelime_vektor": 1, "kanit_orani": None, "ms_graf": 5.5, "ms_vektor": None, "sinif": "yanlis"}]
     y = tmp_path / "c.csv"
     c.csv_yaz(s, str(y))
     r = list(csv.DictReader(y.open(encoding="utf-8-sig"), delimiter=";"))

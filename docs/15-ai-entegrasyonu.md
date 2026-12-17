@@ -310,3 +310,23 @@ başka bir derse ait Jupyter çekirdeği vardı). Bu yüzden p95 sayıları güv
 
 **Bu aşamadaki dürüst sonuç:** üç farklı istem tasarımı GraphRAG'i vektör RAG'in (0,585) altından çıkaramadı. Aynı model
 ve aynı korpusla, bu test setinde graf bir doğruluk avantajı sağlamıyor; hedeflenen +%20 gerçekçi görünmüyor.
+
+### Tam korpus grafı ile adil ölçüm (159 sayfa, 2009 varlık, 1021 ilişki)
+
+Graf artık 159 sayfanın hepsinden kuruldu (ingest 14.290 sn). 40 sayfalık grafın arama havuzunu doğru sayfalara
+kısıtlaması gibi bir avantaj kalmadı; erişim ölçümü şunu gösterdi:
+
+| Strateji | Doğru sayfa (herhangi) | Doğru sayfaların hepsi | Kanıt oranı |
+|---|---|---|---|
+| anahtar_graf (şimdiki) | 39 → **23**/40 | 25 → **6**/40 | 0,886 → **0,760** |
+| gomme_graf | 39 → 28 | 27 → 8 | 0,886 → 0,793 |
+| gomme_birlesik (graf + vektör sayfaları, gömme sıralı) | 38 | 19 | 0,882 |
+| vektor_k4 (baseline) | 37 | 15 | 0,838 |
+
+Önceki "GraphRAG'in erişimi vektörden iyi" sonucu **ölçüm düzeninin yapaylığıydı** (40 sayfalık graf). Gerçek korpusta
+graf tabanlı erişim vektör aramasından zayıf: 23/40 karşısında 37/40. Graf yalnızca vektör sayfalarıyla birleştirilip
+gömme ile sıralanınca (`gomme_birlesik`) vektör RAG'den daha iyi erişim elde ediliyor (hepsi 19 karşısında 15, kanıt
+oranı 0,882 karşısında 0,838).
+
+Cevap F1'i: GraphRAG (json) **0,450**, vektör RAG **0,585** (fark −%23; hedef ≥ +%20 karşılanmadı). Uydurma atıf %0.
+p95 gecikme bu koşuda 79 sn; sebebi hâlâ açıklanamadı (`cevap_analizi` artık gecikme dağılımını da verir).

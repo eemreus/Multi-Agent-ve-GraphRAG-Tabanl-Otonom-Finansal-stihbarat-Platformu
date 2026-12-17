@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import statistics
 from collections import Counter
 from pathlib import Path
@@ -64,18 +65,34 @@ def satirlar_olustur(graf: dict, vektor: dict, erisim: dict | None = None) -> li
                     "kelime_gold": len(_tokens(gold)), "kelime_graf": len(_tokens(ga)),
                     "kelime_vektor": len(_tokens(va)), "kanit_yok": ky,
                     "kanit_orani": e.get(q["id"], {}).get("kanit_orani"),
+                    "ms_graf": q["graph"].get("latency_ms"),
+                    "ms_vektor": v.get(q["id"], {}).get("vector", {}).get("latency_ms"),
                     "sinif": sinifla(f1g, gr, gp, ky)})
     return out
 
 
+def _yuzdelik(degerler: list[float], p: float) -> float:
+    """En yakın sıra (nearest-rank) yüzdeliği; olcum.run ile aynı tanım."""
+    if not degerler:
+        return 0.0
+    d = sorted(degerler)
+    return d[max(0, math.ceil(p * len(d)) - 1)]
+
+
 def ozet(s: list[dict]) -> dict:
     n = len(s)
+    ms = [x["ms_graf"] for x in s if x.get("ms_graf") is not None]
+    msv = [x["ms_vektor"] for x in s if x.get("ms_vektor") is not None]
     ort = lambda anahtar, g=s: statistics.mean(x[anahtar] for x in g) if g else 0.0
     kanitli = [x for x in s if x["kanit_orani"] is not None and x["kanit_orani"] >= KANIT_VAR_ESIK]
     return {"n": n, "siniflar": dict(Counter(x["sinif"] for x in s)),
             "f1_graf": ort("f1_graf"), "f1_vektor": ort("f1_vektor"),
             "p_graf": ort("p_graf"), "r_graf": ort("r_graf"), "p_vektor": ort("p_vektor"), "r_vektor": ort("r_vektor"),
             "kelime_gold": ort("kelime_gold"), "kelime_graf": ort("kelime_graf"), "kelime_vektor": ort("kelime_vektor"),
+            "ms_graf_ortanca": statistics.median(ms) if ms else 0.0, "ms_graf_p95": _yuzdelik(ms, 0.95),
+            "ms_vektor_ortanca": statistics.median(msv) if msv else 0.0, "ms_vektor_p95": _yuzdelik(msv, 0.95),
+            "en_yavas": [(x["id"], x["ms_graf"]) for x in sorted((x for x in s if x.get("ms_graf") is not None),
+                                                                  key=lambda x: -x["ms_graf"])[:5]],
             "kanit_yok": sum(x["kanit_yok"] for x in s),
             "kanit_pasajda_var": len(kanitli),
             "kanit_pasajda_var_ama_f1_dusuk": sum(1 for x in kanitli if x["f1_graf"] < 0.5)}
@@ -93,6 +110,9 @@ def rapor(s: list[dict], en_fazla: int = 12) -> str:
          f"| Ortalama kesinlik (cevabın doğru kelime payı) | {_f(o['p_graf'])} | {_f(o['p_vektor'])} |",
          f"| Ortalama duyarlılık (altın cevabın cevapta bulunan payı) | {_f(o['r_graf'])} | {_f(o['r_vektor'])} |",
          f"| Ortalama kelime sayısı (altın cevap {o['kelime_gold']:.1f}) | {o['kelime_graf']:.1f} | {o['kelime_vektor']:.1f} |".replace(".", ","),
+         f"| Gecikme ortanca / p95 (sn) | {o['ms_graf_ortanca'] / 1000:.1f} / {o['ms_graf_p95'] / 1000:.1f} | "
+         f"{o['ms_vektor_ortanca'] / 1000:.1f} / {o['ms_vektor_p95'] / 1000:.1f} |".replace(".", ","),
+         "", "En yavaş 5 GraphRAG sorusu: " + ", ".join(f"{i} ({ms / 1000:.0f} sn)" for i, ms in o["en_yavas"]),
          "", "### GraphRAG cevap sınıfları", "", "| Sınıf | Soru |", "|---|---|"]
     for k in ("dogru", "dogru_ama_uzun", "kismi", "yanlis", "kanit_yok_dedi"):
         L.append(f"| {k} | {o['siniflar'].get(k, 0)} |")
@@ -109,7 +129,7 @@ def rapor(s: list[dict], en_fazla: int = 12) -> str:
 
 
 CSV_SUTUNLAR = ("id", "tur", "gold", "graf", "vektor", "f1_graf", "f1_vektor", "kelime_gold", "kelime_graf",
-                "kelime_vektor", "kanit_orani", "sinif")
+                "kelime_vektor", "kanit_orani", "ms_graf", "ms_vektor", "sinif")
 
 
 def csv_yaz(satirlar: list[dict], yol: str) -> None:
