@@ -74,7 +74,7 @@ def hazirlik_denetimi() -> dict:
 
 def gercek_cevapla():
     """soru -> Sonuc çağrılabilirini döndürür (Neo4j ve Ollama açık olmalı)."""
-    from src.graf.extractor import ollama_generate_ayrintili
+    from src.graf.extractor import ollama_generate_ayrintili, ollama_generate_duz
     from src.graf.writer import neo4j_reader, neo4j_runner
     from src.graphrag.degerlendir import sayfa_okuyucu
     from src.graphrag.pipeline import VARSAYILAN_DERINLIK, Sonuc, cevapla, pasaj_sec_gomme
@@ -114,14 +114,20 @@ def gercek_cevapla():
             sayac[0] += girdi
             sayac[1] += cikti
             return metin
+
+        def uret_duz(p: str) -> str:  # JSON'a zorlanmayan düz cevap (vektör RAG ve sade mod)
+            metin, girdi, cikti = ollama_generate_duz(p, model, url, zaman_asimi)
+            sayac[0] += girdi
+            sayac[1] += cikti
+            return metin
         if yontem == "vektor":
-            s = vektor_cevapla(soru, uret)
+            s = vektor_cevapla(soru, uret_duz)
         else:
             pasaj_fn = None
             if gomme_pasaj_acik_mi():
                 pasaj_fn = lambda q, adaylar: pasaj_sec_gomme(q, adaylar, indeks().ara)
             s = cevapla(okuyucu, soru, uret, sayfa, derinlik, vektor_sayfalari if hibrit_acik_mi() else None, pasaj_fn,
-                       cevap_modu())
+                       cevap_modu(), uret_duz)
         s.tokens_in, s.tokens_out = sayac
         return s
     return cevapla_sayarak

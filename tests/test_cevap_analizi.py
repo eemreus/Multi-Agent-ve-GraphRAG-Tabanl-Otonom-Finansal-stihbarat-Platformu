@@ -74,3 +74,35 @@ def test_atif_turet_ve_sade_mod():
     assert s.cevap == "%52,81" and s.atiflar and s.atilan_atif == 0
     s = cevapla(query, "Esas pay?", lambda p: "Bilgi yok.", okuyucu, 2, ek_sayfalar=lambda soru: ["p1"], mod="sade")
     assert s.cevap == KANIT_YOK and s.atiflar == []
+
+
+def test_duz_cevap_json_formatina_zorlanmaz(monkeypatch):
+    from src.graf import extractor
+    gonderilen = []
+
+    class R:
+        def raise_for_status(self): pass
+        def json(self): return {"response": " 52,81 ", "prompt_eval_count": 3, "eval_count": 2}
+
+    monkeypatch.setattr(extractor.requests, "post", lambda url, json, timeout: (gonderilen.append(json), R())[1])
+    assert extractor.ollama_generate_duz("p") == ("52,81", 3, 2)
+    assert "format" not in gonderilen[0] and gonderilen[0]["options"]["num_predict"] == 150
+    extractor.ollama_generate("p")
+    assert gonderilen[1]["format"] == "json" and gonderilen[1]["options"]["num_predict"] == 1500
+
+
+def test_sade_mod_cevabi_ayri_uretici_ile_alir():
+    from src.graphrag.pipeline import cevapla
+    cagrilar = {"genel": 0, "cevap": 0}
+
+    def genel(p):
+        cagrilar["genel"] += 1
+        return "{}"
+
+    def cevap(p):
+        cagrilar["cevap"] += 1
+        return "52,81"
+    sayfa = "Sermayenin %52,81 oranı Esas Holding'e aittir ve bu önemlidir."
+    s = cevapla(lambda q, p: [], "Esas Holding sermaye oranı nedir?", genel, lambda sid: sayfa, 2, ek_sayfalar=lambda q: ["p1"],
+                mod="sade", uret_cevap=cevap)
+    assert s.cevap == "52,81" and cagrilar["cevap"] == 1

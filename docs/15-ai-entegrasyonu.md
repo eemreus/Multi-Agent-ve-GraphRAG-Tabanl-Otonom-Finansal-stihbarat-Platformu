@@ -330,3 +330,17 @@ oranı 0,882 karşısında 0,838).
 
 Cevap F1'i: GraphRAG (json) **0,450**, vektör RAG **0,585** (fark −%23; hedef ≥ +%20 karşılanmadı). Uydurma atıf %0.
 p95 gecikme bu koşuda 79 sn; sebebi hâlâ açıklanamadı (`cevap_analizi` artık gecikme dağılımını da verir).
+
+### Hata bulundu: sade mod ve uygulamadaki vektör RAG cevabı JSON'a zorlanıyordu
+
+GraphRAG'in model çağrısı (`ollama_generate`) Ollama'ya `format: json` ve `num_predict: 1500` gönderiyordu. İlişki çıkarma ve
+JSON cevap için doğru, ama düz metin cevap isteyen iki yerde yanlıştı:
+
+1. **Sade mod** (`--mod sade`): model düz cevap yerine JSON üretmeye zorlanıyor, cevap bozuluyor ve uzuyordu. Bu yüzden
+   "sade" sonuçları (F1 0,26–0,34, p95 80–95 sn) **geçersizdir**; "sadeleştirmek zarar verir" sonucu çıkarılmamalı.
+2. **Uygulamadaki vektör RAG** (arayüzde "Vektör RAG" yöntemi): aynı çağrıyı kullandığı için JSON'a zorlanıyordu. Ölçüm
+   betiği (`src.rag.cli degerlendir`) kendi düz çağrısını kullandığından vektör F1 0,585 ölçümü doğrudur; ama uygulamadaki
+   davranış ölçümden farklıydı.
+
+Düzeltme: `ollama_generate_duz` (JSON zorlaması yok, `num_predict` 150); vektör RAG ve sade mod cevabı bunu kullanır,
+ilişki çıkarma ve varlık bulma JSON modunda kalır. Sade modun ve hibrit sade modun yeniden ölçülmesi gerekir.

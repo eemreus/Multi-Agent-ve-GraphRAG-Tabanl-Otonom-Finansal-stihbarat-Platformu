@@ -301,7 +301,7 @@ def cevapla(query: Callable, soru: str, generate: Callable[[str], str],
             derinlik: int = VARSAYILAN_DERINLIK,
             ek_sayfalar: Callable[[str], list[str]] | None = None,
             pasaj_fn: Callable[[str, list[str]], list[tuple[str, str]]] | None = None,
-            mod: str = "json") -> Sonuc:
+            mod: str = "json", uret_cevap: Callable[[str], str] | None = None) -> Sonuc:
     """ek_sayfalar(soru) -> sayfa kimlikleri: hibrit erişim. Graftan gelen aday sayfalara vektör aramasının
     bulduğu sayfalar eklenir (hata analizi: vektör RAG doğru sayfayı 37/40, graf atıfları 14/40 soruda içeriyor)."""
     t0 = time.perf_counter()
@@ -320,7 +320,7 @@ def cevapla(query: Callable, soru: str, generate: Callable[[str], str],
         # Sade mod: vektör RAG ile aynı türde düz istem (JSON ve atıf üretme yükü yok); atıf kaynaktan türetilir.
         # Hata analizi: JSON + graf ilişkileri + atıf istemi 8B modelde yanlış varlık ve "Kanıt yok" kayıplarına yol açtı.
         iliski = ("GRAF İLİŞKİLERİ (yardımcı bilgi):\n" + kanit_metni(satirlar) + "\n") if (mod == "sade_iliski" and satirlar) else ""
-        ham = generate(SADE_PROMPT.format(soru=soru, pasajlar=pasaj_metni, iliskiler=iliski)).strip()
+        ham = (uret_cevap or generate)(SADE_PROMPT.format(soru=soru, pasajlar=pasaj_metni, iliskiler=iliski)).strip()
         if not ham or ham.lower().startswith(("bilgi yok", "kanıt yok")):
             return Sonuc(KANIT_YOK, [], (time.perf_counter() - t0) * 1000, len(satirlar) + len(pasajlar), adlar)
         return Sonuc(ham, atif_turet(ham, pasajlar, sayfa_metni), (time.perf_counter() - t0) * 1000,

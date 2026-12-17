@@ -9,7 +9,7 @@ import os
 import time
 from pathlib import Path
 
-from src.graf.extractor import ollama_generate
+from src.graf.extractor import ollama_generate, ollama_generate_duz
 from src.graf.writer import neo4j_reader, neo4j_runner
 
 from .pipeline import cevapla
@@ -38,7 +38,8 @@ def sayfa_okuyucu():
     return oku
 
 
-def calistir(query, generate, qs: list[dict], sayfa_metni=None, ek_sayfalar=None, pasaj_fn=None, mod="json") -> dict:
+def calistir(query, generate, qs: list[dict], sayfa_metni=None, ek_sayfalar=None, pasaj_fn=None, mod="json",
+             uret_cevap=None) -> dict:
     """Her soru ayrı denenir: tek soruda model/graf hatası olursa ölçüm durmaz, o soru "hata" alanıyla kaydedilir
     (cevabı boş sayılır, F1 0 olur) ve sonuç dosyasında görünür. Bağlantı hatasının sessizce "Kanıt yok" sayılıp
     ölçümü bozması engellenir."""
@@ -46,7 +47,7 @@ def calistir(query, generate, qs: list[dict], sayfa_metni=None, ek_sayfalar=None
     for r in qs:
         t0 = time.perf_counter()
         try:
-            s = cevapla(query, r["soru"], generate, sayfa_metni, ek_sayfalar=ek_sayfalar, pasaj_fn=pasaj_fn, mod=mod)
+            s = cevapla(query, r["soru"], generate, sayfa_metni, ek_sayfalar=ek_sayfalar, pasaj_fn=pasaj_fn, mod=mod, uret_cevap=uret_cevap)
             graph = {"answer": s.cevap, "latency_ms": s.gecikme_ms, "citations": s.atiflar,
                      "kanit_sayisi": s.kanit_sayisi, "atilan_atif": s.atilan_atif}
         except Exception as e:
@@ -69,7 +70,9 @@ def main(argv=None) -> int:
                          "sade_iliski: aynısı + graf ilişkileri istemde")
     a = ap.parse_args(argv)
     model = os.getenv("OLLAMA_MODEL", "llama3.1:8b")
-    gen = lambda p: ollama_generate(p, model, os.getenv("OLLAMA_URL", "http://localhost:11434"))
+    url = os.getenv("OLLAMA_URL", "http://localhost:11434")
+    gen = lambda p: ollama_generate(p, model, url)
+    gen_duz = lambda p: ollama_generate_duz(p, model, url)[0]  # sade mod cevabı JSON'a zorlanmaz
     _, driver = neo4j_runner(os.getenv("NEO4J_URI", "bolt://localhost:7687"), os.getenv("NEO4J_USER", "neo4j"),
                              os.getenv("NEO4J_PASSWORD", "paragoz-dev-sifre"))
     ek_sayfalar = pasaj_fn = None
@@ -81,7 +84,7 @@ def main(argv=None) -> int:
             ek_sayfalar = lambda soru: list(dict.fromkeys(p.source_id for p in indeks.ara(soru, 6)))
         if a.gomme:
             pasaj_fn = lambda soru, adaylar: pasaj_sec_gomme(soru, adaylar, indeks.ara)
-    out = calistir(neo4j_reader(driver), gen, sorular()[: a.limit], sayfa_okuyucu(), ek_sayfalar, pasaj_fn, a.mod)
+    out = calistir(neo4j_reader(driver), gen, sorular()[: a.limit], sayfa_okuyucu(), ek_sayfalar, pasaj_fn, a.mod, gen_duz)
     out["sources"] = kaynak_metinleri()
     Path("results").mkdir(exist_ok=True)
     yol = "results/graphrag" + ("-hibrit" if a.hibrit else "") + ("-gomme" if a.gomme else "") \
