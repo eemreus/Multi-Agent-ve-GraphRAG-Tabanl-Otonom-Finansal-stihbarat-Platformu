@@ -54,7 +54,7 @@ function HataAnaliziKarti({ h }: { h: HataAnalizi | null }) {
           baslik="Doğru kaynak sayfaya ulaşan soru sayısı"
           ust={h.n}
           satirlar={[
-            { ad: "Vektör RAG (ilk 3 parça)", deger: h.sayfa_vektor, renk: RENKLER.vektor },
+            { ad: "Vektör RAG (bulduğu parçalar)", deger: h.sayfa_vektor, renk: RENKLER.vektor },
             { ad: "GraphRAG (atıflarda)", deger: h.sayfa_graf, renk: RENKLER.graf },
           ]}
         />
@@ -88,7 +88,7 @@ export function Deneyler() {
   if (yukleniyor && !veri) return <Yukleniyor baslik="Deney sonuçları okunuyor…" />;
   if (hata) return <Hata metin={hata} tekrar={tekrar} />;
   if (!veri) return null;
-  const sinir = "python -m src.olcum.deneyler --sinir 10";
+  const sinir = "python -m src.olcum.otomatik";
 
   return (
     <>
@@ -101,7 +101,7 @@ export function Deneyler() {
 
       <Kart baslik="Deney 1 · GraphRAG ile vektör RAG" aciklama="Ortalama F1, soru türüne göre. Yüksek olan iyidir.">
         {veri.deney1.durum === "bekliyor" ? (
-          <Bekliyor komut="python -m src.olcum.run" />
+          <Bekliyor komut="python -m src.olcum.otomatik" />
         ) : (
           <>
           <CubukGrafik

@@ -113,7 +113,7 @@ export function YeniSoru() {
           <button className="btn" type="submit" disabled={!gecerli || bekliyor}>
             Cevapla
           </button>
-          <span className="iz">Yerel model kullanıldığı için cevap 15–40 saniye sürebilir.</span>
+          <span className="iz">Yerel model kullanılır; süre ekran kartına bağlıdır, ilk soru daha uzun sürer.</span>
         </div>
       </form>
       {bekliyor && <Yukleniyor baslik="Cevap hazırlanıyor…" metin={`${gecen} sn geçti. Yerel model çalışıyor, sayfayı kapatma.`} />}

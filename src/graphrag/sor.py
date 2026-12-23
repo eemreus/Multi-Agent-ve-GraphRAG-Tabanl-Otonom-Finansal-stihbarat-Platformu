@@ -14,6 +14,7 @@ from src.graf.writer import neo4j_reader, neo4j_runner
 
 from .degerlendir import sayfa_okuyucu, sorular
 from .pipeline import cevapla
+from src.ortam import neo4j_ayarlari
 
 
 def soru_metni(soru: str | None, no: str | None, liste: list[dict] | None = None) -> str:
@@ -34,10 +35,9 @@ def main(argv=None) -> int:
     ap.add_argument("--no", help="test seti soru numarası, örn. K10")
     a = ap.parse_args(argv)
     metin = soru_metni(a.soru, a.no)
-    model = os.getenv("OLLAMA_MODEL", "llama3.1:8b")
+    model = (os.getenv("OLLAMA_MODEL") or "llama3.1:8b")
     gen = lambda p: ollama_generate(p, model, os.getenv("OLLAMA_URL", "http://localhost:11434"))
-    _, driver = neo4j_runner(os.getenv("NEO4J_URI", "bolt://localhost:7687"), os.getenv("NEO4J_USER", "neo4j"),
-                             os.getenv("NEO4J_PASSWORD", "paragoz-dev-sifre"))
+    _, driver = neo4j_runner(*neo4j_ayarlari())
     s = cevapla(neo4j_reader(driver), metin, gen, sayfa_okuyucu())
     print(f"SORU: {metin}\n")
     print(f"CEVAP: {s.cevap}\n")

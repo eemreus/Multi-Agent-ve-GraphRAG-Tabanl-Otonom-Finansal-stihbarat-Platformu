@@ -12,7 +12,7 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-API adresi varsayılan `http://localhost:8000`; değiştirmek için `.env.example` dosyasını `.env` olarak kopyala. Giriş ekranında API anahtarı istenir (`.env` içindeki `API_KEYS`, varsayılan `gelistirme-anahtari`). Anahtar yalnızca sekme açıkken `sessionStorage`'da durur.
+API adresi varsayılan `http://localhost:8000`; değiştirmek için `.env.example` dosyasını `.env` olarak kopyala. Giriş ekranında API anahtarı istenir (proje kökündeki `.env` içindeki `API_KEYS`; `kur.ps1` ekrana yazar). Anahtar yalnızca sekme açıkken `sessionStorage`'da durur.
 
 Tarayıcıda hazır sürüm istersen: `docker compose --profile arayuz up -d --build`, sonra http://localhost:5173.
 

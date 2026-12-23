@@ -1,6 +1,7 @@
 """Hafta 5: araştırma geçmişi (CRUD), güven mührü, derinlik/yöntem seçimi, graf görünümü ve deney tabloları.
 Saf Python testleri her yerde çalışır; HTTP uçları için fastapi ve httpx gerekir (yoksa atlanır)."""
 import json
+from pathlib import Path
 
 import pytest
 
@@ -208,12 +209,23 @@ def test_deneyler_oku_dosya_yokken_bekliyor(tmp_path):
 
 
 def test_hedef_ozeti_gercek_sonuc_dosyalarindan():
+    if not Path("results/graphrag.json").exists():
+        pytest.skip("results/graphrag.json yok")
     ozet = deneyler.hedef_ozeti()
-    if ozet is None:
-        pytest.skip("results/ dosyaları yok")
     adlar = {o["ad"]: o for o in ozet["olcutler"]}
     assert adlar["Uydurma atıf oranı"]["karsilandi"] is True
     assert adlar["F1 farkı (GraphRAG − vektör RAG)"]["olculen"] == "−%13"
+
+
+def test_hedef_ozeti_ham_sonuc_yoksa_puan_kaydindan(tmp_path):
+    assert deneyler.hedef_ozeti(tmp_path) is None
+    (tmp_path / "puanlar.csv").write_text("id;tur;f1_graphrag;f1_vektor;gecikme_graphrag_ms\n"
+                                          "S01;tek;0.4;0.5;3000\nS02;tek;0.6;0.5;1000\n", encoding="utf-8-sig")
+    ozet = deneyler.hedef_ozeti(tmp_path)
+    adlar = {o["ad"]: o for o in ozet["olcutler"]}
+    assert ozet["soru_sayisi"] == 2 and "puanlar.csv" in ozet["kaynak"]
+    assert adlar["Uydurma atıf oranı"]["karsilandi"] is None        # o dosyada atıf yok: ölçülmüş gibi gösterilmez
+    assert adlar["p95 gecikme"]["olculen"] == "3,0 sn" and adlar["p95 gecikme"]["karsilandi"] is False
 
 
 # ---- HTTP uçları ----

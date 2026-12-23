@@ -17,6 +17,7 @@ from pathlib import Path
 from .extractor import extract_document, ollama_generate
 from .schema import Extraction
 from .writer import apply_schema, neo4j_runner, write_extraction
+from src.ortam import neo4j_ayarlari
 
 HAM = Path("data/ham")
 ONBELLEK = Path("data/cikarim")
@@ -65,12 +66,11 @@ def main(argv=None) -> int:
     ap.add_argument("--limit", type=int)
     ap.add_argument("--yaz-yok", action="store_true", help="Neo4j'ye yazma")
     a = ap.parse_args(argv)
-    model = os.getenv("OLLAMA_MODEL", "llama3.1:8b")
+    model = (os.getenv("OLLAMA_MODEL") or "llama3.1:8b")
     generate = lambda p: ollama_generate(p, model, os.getenv("OLLAMA_URL", "http://localhost:11434"))
     run = driver = None
     if not a.yaz_yok:
-        run, driver = neo4j_runner(os.getenv("NEO4J_URI", "bolt://localhost:7687"), os.getenv("NEO4J_USER", "neo4j"),
-                                   os.getenv("NEO4J_PASSWORD", "paragoz-dev-sifre"))
+        run, driver = neo4j_runner(*neo4j_ayarlari())
         apply_schema(driver)
     sayfalar = sayfa_listesi(a.test_seti, a.sirket)[: a.limit]
     t0, nv, nr = time.time(), 0, 0

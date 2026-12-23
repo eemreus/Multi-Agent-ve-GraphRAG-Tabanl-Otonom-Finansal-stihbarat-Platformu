@@ -34,3 +34,20 @@ def graf_getir(query: Callable, ara: str = "", derinlik: int = 1, sinir: int = 8
         iliskiler.append({"kaynak": r["aid"], "hedef": r["bid"], "tur": r["rel"], "guven": r.get("guven"),
                           "sayfalar": list(r.get("kaynaklar") or []), "kanit": (r.get("kanit") or "")[:300]})
     return {"dugumler": list(dugumler.values()), "iliskiler": iliskiler}
+
+
+def neo4j_graf_gorunumu() -> Callable:
+    """(ara, derinlik, sinir) -> graf; ilişkilerin kaynaklarına bağlantı ve erişim tarihi eklenir (REQ-03)."""
+    from src.graf.writer import neo4j_reader, neo4j_runner
+    from src.graphrag.korpus import kunyeleri_oku
+    from src.ortam import neo4j_ayarlari
+
+    _, driver = neo4j_runner(*neo4j_ayarlari())
+    okuyucu = neo4j_reader(driver)
+
+    def getir(ara: str, derinlik: int, sinir: int) -> dict:
+        graf, kunye = graf_getir(okuyucu, ara, derinlik, sinir), kunyeleri_oku("data/ham")
+        for i in graf["iliskiler"]:
+            i["kaynak_bilgileri"] = [{"source_id": s, **kunye.get(s, {})} for s in i["sayfalar"]]
+        return graf
+    return getir

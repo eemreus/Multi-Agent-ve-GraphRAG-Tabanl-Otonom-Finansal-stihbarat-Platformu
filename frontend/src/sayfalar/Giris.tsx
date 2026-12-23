@@ -45,10 +45,11 @@ export function Giris({ girildi }: { girildi: () => void }) {
         <div className="kart satir-ic">
           <div className="muhur yuksek" aria-hidden="true">
             <b>Atıf</b>
-            <span>%0</span>
+            <span>kontrol</span>
           </div>
           <div style={{ color: "#cfdbe8", lineHeight: 1.5 }}>
-            Son ölçümde 40 sorunun hiçbirinde uydurma atıf çıkmadı. Kaynakta bulunamayan alıntı cevaptan çıkarılır.
+            Her alıntı kaynak sayfanın metninden aynen alınır; kaynakta bulunamayan alıntı cevaba konmaz. Güncel
+            ölçümler Sistem sayfasında.
           </div>
         </div>
       </section>

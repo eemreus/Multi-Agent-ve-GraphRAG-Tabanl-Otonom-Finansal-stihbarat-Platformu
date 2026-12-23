@@ -5,7 +5,7 @@ Slaytlar: `docs/sunum/ParaGoz-Hafta3-Demo.pptx` ve `.pdf` (10 slayt; son slayt y
 ## Önceden hazırlık (demodan en az 15 dakika önce, Sıla'nın RTX 4060'lı bilgisayarında)
 
 1. Docker Desktop açık, Ollama uygulaması açık olsun.
-2. `docker compose up -d`, sonra tarayıcıda http://localhost:7474 (kullanıcı `neo4j`, parola `paragoz-dev-sifre`). Graf dolu olmalı: `MATCH (n) RETURN labels(n)[0] AS tur, count(*) AS adet` sorgusu 5 tür göstermeli.
+2. `docker compose up -d`, sonra tarayıcıda http://localhost:7474 (kullanıcı `neo4j`, parola `.env` içindeki `NEO4J_PASSWORD`). Graf dolu olmalı: `MATCH (n) RETURN labels(n)[0] AS tur, count(*) AS adet` sorgusu 5 tür göstermeli.
 3. Terminalde proje klasöründe sanal ortamı etkinleştir (`.venv\Scripts\Activate.ps1`) ve `$env:PYTHONUTF8 = "1"` yaz.
 4. **Isınma:** demo sorusunu bir kez çalıştır (aşağıda). İlk çağrı modeli belleğe yükler ve yavaştır; sınıfta ikinci çağrı daha hızlı olur.
 5. Terminal yazı boyutunu büyüt, ikinci ekran/sunum yanında hazır dursun.
@@ -68,10 +68,10 @@ Soru: *THY'nin Air Europa'ya dönüştürülebilir borç olarak yatıracağı tu
 Hafta 3'teki komut satırı demosunun yerine tarayıcıdaki arayüz kullanılır. Hazırlık Sıla'nın bilgisayarında:
 
 1. `docker compose up -d --build` (Neo4j, PostgreSQL, Redis, gateway, ajanlar), Ollama açık.
-2. İlk kez: `alembic upgrade head` (0002 geçmiş alanlarını ekler).
-3. `cd frontend`, ilk kez `npm install`, sonra `npm run dev` ve http://localhost:5173. API anahtarı `.env` içindeki `API_KEYS` değeri (varsayılan `gelistirme-anahtari`).
+2. Tablolar gateway açılırken kendiliğinden oluşur (`alembic upgrade head`).
+3. `cd frontend`, ilk kez `npm install`, sonra `npm run dev` ve http://localhost:5173. API anahtarı `.env` içindeki `API_KEYS` değeri.
 4. **Isınma:** "Yeni soru" ekranından bir soruyu bir kez çalıştır, ilk çağrı modeli belleğe yükler.
-5. Deney tabloları için bir kez `python -m src.olcum.deneyler --sinir 10` (yaklaşık 15–25 dk). Çıktıdan sonra `results/deneyler.json` oluşur ve "AI deneyleri" ekranı dolar.
+5. Deney tabloları için bir kez `python -m src.olcum.otomatik`. Çıktıdan sonra `results/deneyler.json` oluşur ve "AI deneyleri" ekranı dolar.
 
 | Süre | Ekran | Ne yapılır |
 |---|---|---|

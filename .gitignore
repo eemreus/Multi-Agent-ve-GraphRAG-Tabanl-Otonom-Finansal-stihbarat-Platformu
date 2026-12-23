@@ -230,6 +230,8 @@ data/test_seti/sayfalar/*.txt
 data/cikarim/
 results/graphrag.json
 results/vektor-indeks.json
+results/motor-gomme-*.json
+results/ayar.json
 results/graphrag-hibrit.json
 results/graphrag-gomme.json
 results/graphrag-hibrit-gomme.json

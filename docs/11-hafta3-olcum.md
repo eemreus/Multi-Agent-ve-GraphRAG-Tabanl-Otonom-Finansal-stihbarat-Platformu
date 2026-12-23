@@ -16,7 +16,7 @@
 python -m src.olcum.run results/sonuc.json
 ```
 
-Girdi biçimi `src/olcum/run.py` içinde belgeli. `results/ornek-sonuc.json` yalnızca biçimi göstermek için uydurulmuş tek satırlık örnektir, gerçek sonuç değildir.
+Girdi biçimi `src/olcum/run.py` içinde belgeli.
 
 ## Çalıştırma günlüğü (GraphRAG, 40 soru, F1 vektör RAG = 0,509)
 

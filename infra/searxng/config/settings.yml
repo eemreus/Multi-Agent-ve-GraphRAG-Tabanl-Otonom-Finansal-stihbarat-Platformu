@@ -3,7 +3,7 @@ general:
   instance_name: "paragoz-searxng"
   contact_url: "mailto:gelistirme@example.com"
 server:
-  secret_key: "gelistirme-icin-gecici-anahtar"
+  secret_key: "ultrasecretkey"   # gerçek değer .env içindeki SEARXNG_SECRET ile verilir
   limiter: false
   public_instance: false
 search:

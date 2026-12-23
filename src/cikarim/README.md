@@ -12,7 +12,7 @@ Metinden varlık ve ilişki çıkarır, kaynak id'siyle Neo4j'ye yazar. GraphRAG
 ## Çalıştırma
 - Docker: `docker compose up -d --build`, sonra http://127.0.0.1:8002/docs (yalnızca bu bilgisayardan erişilir).
 - Elle: `uvicorn src.cikarim.main:app --port 8002` (Neo4j ve Ollama açık olmalı).
-- Swagger'da `X-Internal-Token` alanına `.env` içindeki `INTERNAL_TOKEN` değerini yaz (varsayılan `gelistirme-ic-anahtar`).
+- Swagger'da `X-Internal-Token` alanına `.env` içindeki `INTERNAL_TOKEN` değerini yaz (kur.ps1 rastgele üretir; kodda hazır değer yoktur).
 
 ## İstek
 ```json

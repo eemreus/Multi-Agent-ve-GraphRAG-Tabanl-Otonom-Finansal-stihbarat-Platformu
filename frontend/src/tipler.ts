@@ -2,9 +2,24 @@
 export type Guven = "yuksek" | "orta" | "dusuk" | "kanit_yok" | "atifsiz";
 export type Yontem = "graphrag" | "vektor";
 
-export interface Atif {
+export interface Kaynak {
   source_id: string;
+  url?: string;
+  erisim_tarihi?: string;
+  yayinci?: string;
+  baslik?: string;
+  kaynak_turu?: string;
+}
+
+export interface Atif extends Kaynak {
   quote: string;
+  otomatik?: boolean;
+}
+
+export interface Uyari {
+  tur: "celiski" | "dusuk_guvenilirlik" | "dogrulanamayan" | "kismi_calisma";
+  mesaj: string;
+  ornekler?: Atif[];
 }
 
 export interface Yanit {
@@ -19,6 +34,8 @@ export interface Yanit {
   yontem: Yontem;
   derinlik: number;
   token_sayisi: number;
+  uyarilar?: Uyari[]; // eski kayıtlarda yok
+  kaynak_bilgileri?: Kaynak[];
 }
 
 export interface ArastirmaOzet {
@@ -54,6 +71,7 @@ export interface GrafIliski {
   guven: number | null;
   sayfalar: string[];
   kanit: string;
+  kaynak_bilgileri?: Kaynak[];
 }
 
 export interface Graf {
@@ -134,6 +152,8 @@ export interface Bilesenler {
   ajan?: Bilesen;
   hibrit?: boolean;
   gomme?: boolean;
+  motor?: "v2" | "klasik";
+  sayfa_sayisi?: number;
 }
 
 export interface Sistem {
@@ -141,5 +161,9 @@ export interface Sistem {
   saat: number;
   telemetri: TelemetriOzet | null;
   bilesenler?: Bilesenler | null;
-  hedefler: { soru_sayisi: number; olcutler: { ad: string; olculen: string; hedef: string; karsilandi: boolean }[] } | null;
+  hedefler: {
+    soru_sayisi: number;
+    kaynak?: string;
+    olcutler: { ad: string; olculen: string; hedef: string; karsilandi: boolean | null }[];
+  } | null;
 }

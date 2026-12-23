@@ -11,7 +11,7 @@ from typing import Callable
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
 from src.hatalar import durum_ve_mesaj, siniflandir
@@ -45,6 +45,28 @@ class SoruIstegi(BaseModel):
 class Atif(BaseModel):
     source_id: str
     quote: str
+    url: str = ""
+    erisim_tarihi: str = ""
+    yayinci: str = ""
+    baslik: str = ""
+    kaynak_turu: str = ""
+    guvenilirlik: float | None = None
+    otomatik: bool = Field(default=False, description="Model cümle numarası vermedi; cevabı içeren cümle eklendi")
+
+
+class Uyari(BaseModel):
+    tur: str = Field(description="celiski, dusuk_guvenilirlik, dogrulanamayan ya da kismi_calisma")
+    mesaj: str
+    ornekler: list[Atif] = Field(default_factory=list)
+
+
+class Kaynak(BaseModel):
+    source_id: str
+    url: str = ""
+    erisim_tarihi: str = ""
+    yayinci: str = ""
+    baslik: str = ""
+    kaynak_turu: str = ""
 
 
 class Yanit(BaseModel):
@@ -59,6 +81,8 @@ class Yanit(BaseModel):
     yontem: str = "graphrag"
     derinlik: int = 2
     token_sayisi: int = 0
+    uyarilar: list[Uyari] = Field(default_factory=list)
+    kaynak_bilgileri: list[Kaynak] = Field(default_factory=list)
 
 
 class NotGuncelleme(BaseModel):
@@ -84,9 +108,21 @@ def varsayilan_ortam() -> dict:
                         onbellek=onbellek_ortamdan(),
                         surum=hat_etiketi())
     return {"servis": servis, "depo": arastirma.ortamdan(pg),
-            "graf": ajan.graf if ajan else None,
+            "graf": ajan.graf if ajan else _yerel_graf(),
             "hazir": ajan.hazir if ajan else hazirlik_denetimi,
             "rapor": (lambda saat: telemetri.rapor(pg.sorgula, saat)) if pg else None}
+
+
+def _yerel_graf() -> Callable:
+    """Tek süreç modunda (AGENT_URL yok) grafı gateway kendisi okur; Neo4j ilk istekte açılır."""
+    gorunum: dict = {}
+
+    def getir(ara: str, derinlik: int, sinir: int) -> dict:
+        if "fn" not in gorunum:
+            from src.agent.graf import neo4j_graf_gorunumu
+            gorunum["fn"] = neo4j_graf_gorunumu()
+        return gorunum["fn"](ara, derinlik, sinir)
+    return getir
 
 
 def uygulama_olustur(servis: SorServisi | None = None, anahtarlar: ApiAnahtarlari | None = None,
@@ -100,6 +136,17 @@ def uygulama_olustur(servis: SorServisi | None = None, anahtarlar: ApiAnahtarlar
               if o.strip()]
     app.add_middleware(CORSMiddleware, allow_origins=izinli, allow_methods=["GET", "POST", "PATCH", "DELETE"],
                        allow_headers=["X-API-Key", "Content-Type"])
+    try:  # veritabanı kapalıyken ham 500 yerine ne olduğunu söyleyen 503
+        from sqlalchemy.exc import InterfaceError, OperationalError
+    except ImportError:
+        pass
+    else:
+        def veritabani_hatasi(_, e: Exception) -> JSONResponse:
+            log.error("veritabanı hatası: %s", type(e).__name__)
+            kod, mesaj = durum_ve_mesaj("veritabani_yok")
+            return JSONResponse({"detail": mesaj}, status_code=kod)
+        app.add_exception_handler(OperationalError, veritabani_hatasi)
+        app.add_exception_handler(InterfaceError, veritabani_hatasi)
     durum = {"servis": servis, "depo": depo, "graf": graf_fn, "rapor": rapor_fn, "hazir_fn": hazir_fn,
              "hazir": False}
     anahtarlar = anahtarlar or ApiAnahtarlari.ortamdan()

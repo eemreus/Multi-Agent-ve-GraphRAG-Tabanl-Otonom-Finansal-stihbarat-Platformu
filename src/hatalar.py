@@ -10,8 +10,11 @@ KODLAR: dict[str, tuple[int, str]] = {
     "model_zaman_asimi": (504, "Model zamanında cevap vermedi. Biraz bekleyip tekrar dene."),
     "model_hatasi": (502, "Model servisi hata döndürdü. Model yüklü mü? (ollama list)"),
     "graf_veritabani_yok": (503, "Graf veritabanına (Neo4j) ulaşılamadı. Neo4j çalışıyor mu?"),
+    "veri_yok": (503, "Kaynak sayfa metinleri yok. Kurulumdaki veri indirme adımını çalıştır "
+                      "(python -m src.toplama.indir)."),
     "ajan_yok": (502, "Ajan servisine ulaşılamadı."),
     "ajan_zaman_asimi": (504, "Ajan servisi zamanında cevap vermedi."),
+    "veritabani_yok": (503, "Kayıt veritabanına (PostgreSQL) ulaşılamadı. PostgreSQL çalışıyor mu?"),
     "beklenmeyen_hata": (500, "Beklenmeyen bir hata oluştu."),
 }
 

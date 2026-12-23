@@ -6,6 +6,13 @@ import type { Arastirma } from "../tipler";
 import { git } from "../yonlendirme";
 import { useYukle } from "../yukle";
 
+const UYARI_BASLIGI: Record<string, string> = {
+  celiski: "Olası kaynak çelişkisi",
+  dusuk_guvenilirlik: "Düşük güvenilirlikli kaynak",
+  dogrulanamayan: "Doğrulanamayan sayı",
+  kismi_calisma: "Sistem kısmi çalışıyor",
+};
+
 export function Cevap({ id }: { id: string }) {
   const { veri, hata, yukleniyor, tekrar } = useYukle(() => api.getir(id), [id]);
   const [kayit, setKayit] = useState<Arastirma | null>(null);
@@ -58,6 +65,7 @@ export function Cevap({ id }: { id: string }) {
   const y = kayit.yanit;
   const vektor = y.yontem === "vektor";
   const notDegisti = notMetni !== kayit.not;
+  const bilgi = new Map((y.kaynak_bilgileri ?? []).map((k) => [k.source_id, k]));
 
   return (
     <>
@@ -120,6 +128,23 @@ export function Cevap({ id }: { id: string }) {
             </div>
           </div>
 
+          {(y.uyarilar ?? []).map((u, n) => (
+            <div className="kart uyari" role="alert" key={`${u.tur}-${n}`}>
+              <h3>{UYARI_BASLIGI[u.tur] ?? "Uyarı"}</h3>
+              <p className="alt" style={{ marginTop: 0 }}>
+                {u.mesaj}
+              </p>
+              {(u.ornekler ?? []).map((a, i) => (
+                <div className="atif" key={`${a.source_id}-${i}`}>
+                  “{a.quote}”
+                  <div>
+                    <KaynakChip kimlik={a.source_id} kaynak={a} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ))}
+
           <div className="kart">
             <h3>{vektor ? "Bakılan kaynaklar" : "Atıflar"}</h3>
             {vektor ? (
@@ -129,7 +154,7 @@ export function Cevap({ id }: { id: string }) {
                 </p>
                 <div className="rozetler" style={{ marginTop: 0 }}>
                   {y.kaynaklar.map((k, i) => (
-                    <KaynakChip key={k} no={i + 1} kimlik={k} />
+                    <KaynakChip key={k} no={i + 1} kimlik={k} kaynak={bilgi.get(k)} />
                   ))}
                 </div>
               </>
@@ -144,7 +169,8 @@ export function Cevap({ id }: { id: string }) {
                 <div className="atif" key={`${a.source_id}-${i}`}>
                   “{a.quote}”
                   <div>
-                    <KaynakChip no={i + 1} kimlik={a.source_id} />
+                    <KaynakChip no={i + 1} kimlik={a.source_id} kaynak={a} />
+                    {a.otomatik && <span className="iz"> cevabı içeren cümle otomatik eşleştirildi</span>}
                   </div>
                 </div>
               ))
@@ -179,8 +205,8 @@ export function Cevap({ id }: { id: string }) {
           <h3>Güven mührü nasıl hesaplanır?</h3>
           <div className="aciklama">
             <div><span className="nokta" style={{ background: "var(--yesil)" }} />Yüksek: en az 1 atıf doğrulandı, hiçbiri elenmedi</div>
-            <div><span className="nokta" style={{ background: "var(--sari)" }} />Orta: atıf doğrulandı, bazıları elendi</div>
-            <div><span className="nokta" style={{ background: "var(--kirmizi)" }} />Düşük: cevap var ama doğrulanmış atıf yok</div>
+            <div><span className="nokta" style={{ background: "var(--sari)" }} />Orta: atıf doğrulandı; bazıları elendi, kaynaklar çelişiyor ya da güvenilirlik düşük</div>
+            <div><span className="nokta" style={{ background: "var(--kirmizi)" }} />Düşük: doğrulanmış atıf yok ya da cevapta kaynakta geçmeyen sayı var</div>
             <div><span className="nokta" style={{ background: "var(--gri)" }} />Kanıt yok: sistem "Kanıt yok" dedi</div>
             <div><span className="nokta" style={{ background: "var(--gri)" }} />Atıfsız: vektör RAG atıf üretmez</div>
           </div>
