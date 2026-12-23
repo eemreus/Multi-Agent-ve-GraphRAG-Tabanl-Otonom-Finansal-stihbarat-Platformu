@@ -51,7 +51,8 @@ class AjanIstemcisi:
             govde["derinlik"] = derinlik
         d = self._istek("POST", "/cevapla", json=govde)
         return Sonuc(d["cevap"], d["atiflar"], d["gecikme_ms"], d["kanit_sayisi"], [], d["atilan_atif"],
-                     d.get("tokens_in", 0), d.get("tokens_out", 0), d.get("kaynaklar", []))
+                     d.get("tokens_in", 0), d.get("tokens_out", 0), d.get("kaynaklar", []),
+                     d.get("uyarilar", []), d.get("kaynak_bilgileri", []))
 
     def graf(self, ara: str = "", derinlik: int = 1, sinir: int = 80) -> dict:
         """Bilgi grafiğinden düğüm ve ilişkiler ({"dugumler": [...], "iliskiler": [...]})."""

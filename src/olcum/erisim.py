@@ -26,6 +26,7 @@ import statistics
 from collections import defaultdict
 from pathlib import Path
 from typing import Callable
+from src.ortam import neo4j_ayarlari
 
 STRATEJILER = ("anahtar_graf", "gomme_graf", "gomme_birlesik", "vektor_k4")
 N_PASAJ = 6
@@ -131,10 +132,9 @@ def main(argv: list[str] | None = None) -> int:
     from src.graphrag.pipeline import VARSAYILAN_DERINLIK, kanit_topla, sayfa_adaylari
     from src.rag import vektor
 
-    model, url = os.getenv("OLLAMA_MODEL", "llama3.1:8b"), os.getenv("OLLAMA_URL", "http://localhost:11434")
+    model, url = (os.getenv("OLLAMA_MODEL") or "llama3.1:8b"), os.getenv("OLLAMA_URL", "http://localhost:11434")
     gen = lambda p: ollama_generate(p, model, url)
-    _, driver = neo4j_runner(os.getenv("NEO4J_URI", "bolt://localhost:7687"), os.getenv("NEO4J_USER", "neo4j"),
-                             os.getenv("NEO4J_PASSWORD", "paragoz-dev-sifre"))
+    _, driver = neo4j_runner(*neo4j_ayarlari())
     okuyucu = neo4j_reader(driver)
     indeks = vektor.Indeks.kur(vektor.sayfalari_yukle("data/ham"))
 

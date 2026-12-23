@@ -1,9 +1,12 @@
-# Yerel geliştirme için SearXNG (meta arama motoru). Çalıştırma: docker compose -f infra/searxng/docker-compose.yml up -d
+# Yerel geliştirme için SearXNG (meta arama motoru).
+# Çalıştırma: docker compose --env-file .env -f infra/searxng/docker-compose.yml up -d
 services:
   searxng:
     image: searxng/searxng
     container_name: paragoz-searxng
     ports:
-      - "8888:8080"
+      - "127.0.0.1:8888:8080"
+    environment:
+      SEARXNG_SECRET: ${SEARXNG_SECRET:?.env dosyasında SEARXNG_SECRET tanımlı değil}
     volumes:
       - ./config:/etc/searxng

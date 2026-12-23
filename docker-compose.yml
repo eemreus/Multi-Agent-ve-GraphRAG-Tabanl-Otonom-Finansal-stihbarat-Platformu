@@ -1,4 +1,6 @@
 # Yerel geliştirme: Neo4j, PostgreSQL, Redis ve (mikro servis) gateway + graphrag-agent.
+# Parolalar ve anahtarlar .env dosyasındadır (depoya girmez). İlk kurulum: kur.ps1 (.env'i rastgele değerlerle üretir).
+# Bütün portlar yalnızca bu bilgisayara (127.0.0.1) açılır.
 # Yalnızca veritabanları:   docker compose up -d neo4j postgres redis
 # Tüm sistem:               docker compose up -d --build   (Ollama ana makinede çalışıyor olmalı)
 # Tarayıcı arayüzü: http://localhost:7474  (kullanıcı: neo4j, parola: .env içindeki NEO4J_PASSWORD)
@@ -7,14 +9,14 @@ services:
     image: neo4j:5.26-community
     container_name: paragoz-neo4j
     ports:
-      - "7474:7474"   # web arayüzü
-      - "7687:7687"   # bolt
+      - "127.0.0.1:7474:7474"   # web arayüzü
+      - "127.0.0.1:7687:7687"   # bolt
     environment:
-      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-paragoz-dev-sifre}
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?.env dosyasında NEO4J_PASSWORD tanımlı değil; kur.ps1 kendisi üretir}
     volumes:
       - neo4j_data:/data
     healthcheck:
-      test: ["CMD-SHELL", "cypher-shell -u neo4j -p $${NEO4J_PASSWORD:-paragoz-dev-sifre} 'RETURN 1' || exit 1"]
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p \"$${NEO4J_AUTH#neo4j/}\" 'RETURN 1' || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 12
@@ -22,10 +24,10 @@ services:
     image: postgres:16
     container_name: paragoz-postgres
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     environment:
       POSTGRES_USER: paragoz
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-paragoz-dev-sifre}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env dosyasında POSTGRES_PASSWORD tanımlı değil; kur.ps1 kendisi üretir}
       POSTGRES_DB: paragoz
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -38,7 +40,7 @@ services:
     image: redis:7-alpine
     container_name: paragoz-redis
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -50,15 +52,20 @@ services:
     command: uvicorn src.agent.main:app --host 0.0.0.0 --port 8001
     # İç servis: ana makineye port açılmaz, yalnızca gateway erişir.
     environment:
-      INTERNAL_TOKEN: ${INTERNAL_TOKEN:-gelistirme-ic-anahtar}
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:?.env dosyasında INTERNAL_TOKEN tanımlı değil; kur.ps1 kendisi üretir}
       NEO4J_URI: bolt://neo4j:7687
       NEO4J_USER: neo4j
-      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-paragoz-dev-sifre}
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:?.env dosyasında NEO4J_PASSWORD tanımlı değil; kur.ps1 kendisi üretir}
       OLLAMA_URL: http://host.docker.internal:11434
-      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.1:8b}
-      OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-bge-m3}
+      # Boş bırakılan model/ayar değerleri results/ayar.json'dan (otomatik deneyin seçimi), o da yoksa varsayılandan gelir.
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+      OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-}
+      OLLAMA_EMBED_CPU: ${OLLAMA_EMBED_CPU:-}
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-30m}
       OLLAMA_TIMEOUT_SN: ${OLLAMA_TIMEOUT_SN:-120}
+      GRAPHRAG_MOTOR: ${GRAPHRAG_MOTOR:-v2}
       GRAPHRAG_HIBRIT: ${GRAPHRAG_HIBRIT:-0}
+      ISIT: "1"   # açılışta model ve vektör indeksi arka planda hazırlanır
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
@@ -79,12 +86,12 @@ services:
     ports:
       - "127.0.0.1:8002:8002"   # yalnızca bu bilgisayardan (Swagger denemesi için); dışarı açılmaz
     environment:
-      INTERNAL_TOKEN: ${INTERNAL_TOKEN:-gelistirme-ic-anahtar}
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:?.env dosyasında INTERNAL_TOKEN tanımlı değil; kur.ps1 kendisi üretir}
       NEO4J_URI: bolt://neo4j:7687
       NEO4J_USER: neo4j
-      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-paragoz-dev-sifre}
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:?.env dosyasında NEO4J_PASSWORD tanımlı değil; kur.ps1 kendisi üretir}
       OLLAMA_URL: http://host.docker.internal:11434
-      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.1:8b}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:
@@ -98,18 +105,30 @@ services:
   gateway:
     build: .
     container_name: paragoz-gateway
+    # Tablolar yoksa oluşturulur, sonra API açılır.
+    command: sh -c "alembic upgrade head && uvicorn src.api.main:app --host 0.0.0.0 --port 8000"
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/saglik')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
     environment:
-      API_KEYS: ${API_KEYS:-gelistirme-anahtari}
+      API_KEYS: ${API_KEYS:?.env dosyasında API_KEYS tanımlı değil; kur.ps1 kendisi üretir}
       RATE_LIMIT_PER_MIN: ${RATE_LIMIT_PER_MIN:-30}
       AGENT_URL: http://graphrag-agent:8001
-      INTERNAL_TOKEN: ${INTERNAL_TOKEN:-gelistirme-ic-anahtar}
-      DATABASE_URL: postgresql+psycopg://paragoz:${POSTGRES_PASSWORD:-paragoz-dev-sifre}@postgres:5432/paragoz
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:?.env dosyasında INTERNAL_TOKEN tanımlı değil; kur.ps1 kendisi üretir}
+      DATABASE_URL: postgresql+psycopg://paragoz:${POSTGRES_PASSWORD:?.env dosyasında POSTGRES_PASSWORD tanımlı değil; kur.ps1 kendisi üretir}@postgres:5432/paragoz
       REDIS_URL: redis://redis:6379/0
-      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.1:8b}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+      OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-}
+      OLLAMA_EMBED_CPU: ${OLLAMA_EMBED_CPU:-}
+      GRAPHRAG_MOTOR: ${GRAPHRAG_MOTOR:-v2}
+      GRAPHRAG_HIBRIT: ${GRAPHRAG_HIBRIT:-0}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
     volumes:
+      - ./data:/app/data:ro         # tek süreç modunda graf kaynak bağlantıları için künyeler
       - ./results:/app/results:ro   # /deneyler ve /sistem ölçüm dosyalarını buradan okur
     depends_on:
       graphrag-agent:
@@ -128,7 +147,7 @@ services:
         VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
     container_name: paragoz-arayuz
     ports:
-      - "5173:80"
+      - "127.0.0.1:5173:80"
     depends_on:
       - gateway
 volumes:

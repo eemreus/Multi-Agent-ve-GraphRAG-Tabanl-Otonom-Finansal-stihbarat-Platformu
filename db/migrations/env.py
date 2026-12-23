@@ -5,11 +5,13 @@ from alembic import context
 from sqlalchemy import create_engine
 
 from db.modeller import Base
+from src.ortam import env_yukle
 
 target_metadata = Base.metadata
 
 
 def _url() -> str:
+    env_yukle()
     url = os.environ.get("DATABASE_URL")
     if not url:
         raise SystemExit("DATABASE_URL tanımlı değil. .env.example dosyasındaki örneğe bakın.")

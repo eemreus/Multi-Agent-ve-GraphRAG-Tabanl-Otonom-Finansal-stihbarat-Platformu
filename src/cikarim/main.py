@@ -10,6 +10,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from .servis import MAKS_METIN, MIN_METIN, GecersizMetin, cikar_ve_yaz
+from src.ortam import neo4j_ayarlari
 
 
 class CikarimIstegi(BaseModel):
@@ -33,9 +34,8 @@ def gercek_baglanti() -> tuple[Callable, Callable | None, str]:
     from src.graf.extractor import ollama_generate
     from src.graf.writer import apply_schema, neo4j_runner
 
-    model, url = os.getenv("OLLAMA_MODEL", "llama3.1:8b"), os.getenv("OLLAMA_URL", "http://localhost:11434")
-    run, driver = neo4j_runner(os.getenv("NEO4J_URI", "bolt://localhost:7687"), os.getenv("NEO4J_USER", "neo4j"),
-                               os.getenv("NEO4J_PASSWORD", "paragoz-dev-sifre"))
+    model, url = (os.getenv("OLLAMA_MODEL") or "llama3.1:8b"), os.getenv("OLLAMA_URL", "http://localhost:11434")
+    run, driver = neo4j_runner(*neo4j_ayarlari())
     apply_schema(driver)
     return (lambda p: ollama_generate(p, model, url)), run, model
 

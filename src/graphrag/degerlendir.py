@@ -13,6 +13,7 @@ from src.graf.extractor import ollama_generate
 from src.graf.writer import neo4j_reader, neo4j_runner
 
 from .pipeline import cevapla
+from src.ortam import neo4j_ayarlari
 
 
 def sorular() -> list[dict]:
@@ -65,10 +66,9 @@ def main(argv=None) -> int:
     ap.add_argument("--gomme", action="store_true",
                     help="aday sayfa parçalarını gömme benzerliğiyle sırala (sonuç results/graphrag-gomme.json)")
     a = ap.parse_args(argv)
-    model = os.getenv("OLLAMA_MODEL", "llama3.1:8b")
+    model = (os.getenv("OLLAMA_MODEL") or "llama3.1:8b")
     gen = lambda p: ollama_generate(p, model, os.getenv("OLLAMA_URL", "http://localhost:11434"))
-    _, driver = neo4j_runner(os.getenv("NEO4J_URI", "bolt://localhost:7687"), os.getenv("NEO4J_USER", "neo4j"),
-                             os.getenv("NEO4J_PASSWORD", "paragoz-dev-sifre"))
+    _, driver = neo4j_runner(*neo4j_ayarlari())
     ek_sayfalar = pasaj_fn = None
     if a.hibrit or a.gomme:
         from src.graphrag.pipeline import pasaj_sec_gomme

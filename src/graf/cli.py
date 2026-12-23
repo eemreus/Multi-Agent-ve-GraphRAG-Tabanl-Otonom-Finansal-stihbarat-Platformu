@@ -8,6 +8,7 @@ import sys
 from .extractor import extract_document, ollama_generate
 from .schema import Extraction
 from .writer import apply_schema, neo4j_runner, write_extraction
+from src.ortam import neo4j_ayarlari
 
 
 def main(argv=None) -> int:
@@ -18,15 +19,13 @@ def main(argv=None) -> int:
     ap.add_argument("--init-schema", action="store_true")
     a = ap.parse_args(argv)
 
-    model = os.getenv("OLLAMA_MODEL", "llama3.1:8b")
+    model = (os.getenv("OLLAMA_MODEL") or "llama3.1:8b")
     url = os.getenv("OLLAMA_URL", "http://localhost:11434")
     gen = lambda p: ollama_generate(p, model, url)
 
     run = driver = None
     if not a.dry_run:
-        run, driver = neo4j_runner(os.getenv("NEO4J_URI", "bolt://localhost:7687"),
-                                   os.getenv("NEO4J_USER", "neo4j"),
-                                   os.getenv("NEO4J_PASSWORD", "paragoz-dev-sifre"))
+        run, driver = neo4j_runner(*neo4j_ayarlari())
         if a.init_schema:
             apply_schema(driver)
 

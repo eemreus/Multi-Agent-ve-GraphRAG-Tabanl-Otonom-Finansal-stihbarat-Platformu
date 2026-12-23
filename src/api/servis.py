@@ -24,10 +24,11 @@ def soru_temizle(metin: str | None) -> str:
     return t
 
 
-def guven_etiketi(cevap: str, atiflar: list, atilan_atif: int, yontem: str = "graphrag") -> str:
+def guven_etiketi(cevap: str, atiflar: list, atilan_atif: int, yontem: str = "graphrag",
+                  uyarilar: list | None = None) -> str:
     """Cevabın güven mührü. Yalnızca sistemin gerçekten bildiği sinyallerden türetilir (uydurma puan yok):
       yuksek    en az 1 atıf kaynakta doğrulandı, hiçbiri elenmedi
-      orta      atıf doğrulandı ama bazıları kaynakta bulunamayıp elendi
+      orta      atıf doğrulandı ama bazıları elendi, kaynaklar çelişiyor ya da güvenilirlik düşük
       dusuk     cevap var ama doğrulanmış atıf yok
       kanit_yok sistem "Kanıt yok" dedi
       atifsiz   vektör RAG atıf üretmez (karşılaştırma için çalışır)"""
@@ -37,7 +38,10 @@ def guven_etiketi(cevap: str, atiflar: list, atilan_atif: int, yontem: str = "gr
         return "kanit_yok"
     if not atiflar:
         return "dusuk"
-    return "yuksek" if atilan_atif == 0 else "orta"
+    if any(u.get("tur") == "dogrulanamayan" for u in uyarilar or []):
+        return "dusuk"
+    supheli = any(u.get("tur") in ("celiski", "dusuk_guvenilirlik") for u in uyarilar or [])
+    return "yuksek" if atilan_atif == 0 and not supheli else "orta"
 
 
 class SorServisi:
@@ -80,9 +84,11 @@ class SorServisi:
         try:
             s = self.cevapla_fn(soru, **ek)
             tokenlar = (getattr(s, "tokens_in", None), getattr(s, "tokens_out", None))
-            yanit = {"cevap": s.cevap, "atiflar": s.atiflar, "atilan_atif": s.atilan_atif,
+            uyarilar = list(getattr(s, "uyarilar", []) or [])
+            yanit = {"uyarilar": uyarilar, "kaynak_bilgileri": list(getattr(s, "kaynak_bilgileri", []) or []),
+                     "cevap": s.cevap, "atiflar": s.atiflar, "atilan_atif": s.atilan_atif,
                      "kanit_sayisi": s.kanit_sayisi, "kaynaklar": list(getattr(s, "kaynaklar", []) or []),
-                     "guven": guven_etiketi(s.cevap, s.atiflar, s.atilan_atif, yontem),
+                     "guven": guven_etiketi(s.cevap, s.atiflar, s.atilan_atif, yontem, uyarilar),
                      "yontem": yontem, "derinlik": int(derinlik or VARSAYILAN_DERINLIK),
                      "token_sayisi": int((tokenlar[0] or 0) + (tokenlar[1] or 0))}
         except Exception as e:  # model ya da graf hatası kullanıcıya ham gitmez
@@ -95,6 +101,7 @@ class SorServisi:
                             "error_code": hata, "payload": ozet})
         # Yalnızca kanıtlı cevap saklanır: hata yukarıda raise ile çıktı; atıfsız ya da "Kanıt yok"
         # cevabı saklamak kötü sonucu önbellek süresince (1 saat) tekrarlatırdı.
-        if self.onbellek is not None and yanit["guven"] in ("yuksek", "orta"):
+        kismi = any(u.get("tur") == "kismi_calisma" for u in yanit["uyarilar"])  # eksik çalışmayla üretilen saklanmaz
+        if self.onbellek is not None and yanit["guven"] in ("yuksek", "orta") and not kismi:
             self.onbellek.set(anahtar, yanit)
         return {**yanit, "gecikme_ms": gecikme, "onbellek": False}

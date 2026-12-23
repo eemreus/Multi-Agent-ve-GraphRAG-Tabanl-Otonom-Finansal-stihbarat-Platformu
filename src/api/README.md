@@ -13,12 +13,12 @@ GraphRAG hattını HTTP üzerinden sunar. Swagger (OpenAPI) belgesi otomatik ür
 
 ```powershell
 pip install -r requirements.txt
-$env:API_KEYS = "gelistirme-anahtari"
+$env:API_KEYS = "<.env içindeki API_KEYS>"
 uvicorn src.api.main:app --reload
 ```
 
 - Swagger: http://localhost:8000/docs  ("Authorize" yerine her istekte `X-API-Key` başlığını doldurun)
-- Deneme: `curl -X POST http://localhost:8000/sor -H "X-API-Key: gelistirme-anahtari" -H "Content-Type: application/json" -d "{\"soru\":\"Murat Pınar daha önce hangi şirketin CEO'suydu?\"}"`
+- Deneme: `curl -X POST http://localhost:8000/sor -H "X-API-Key: <.env içindeki API_KEYS>" -H "Content-Type: application/json" -d "{\"soru\":\"Murat Pınar daha önce hangi şirketin CEO'suydu?\"}"`
 
 ## Hata kodları
 - `401`: anahtar yok ya da geçersiz
@@ -42,9 +42,9 @@ Ortam değişkenleri (ikisi de isteğe bağlı; tanımlı değilse ilgili özell
 ```powershell
 docker compose up -d postgres redis
 alembic upgrade head
-$env:DATABASE_URL = "postgresql+psycopg://paragoz:paragoz-dev-sifre@localhost:5432/paragoz"
+$env:DATABASE_URL = "postgresql+psycopg://paragoz:<.env içindeki POSTGRES_PASSWORD>@localhost:5432/paragoz"
 $env:REDIS_URL = "redis://localhost:6379/0"
-$env:API_KEYS = "gelistirme-anahtari"
+$env:API_KEYS = "<.env içindeki API_KEYS>"
 uvicorn src.api.main:app --reload
 ```
 

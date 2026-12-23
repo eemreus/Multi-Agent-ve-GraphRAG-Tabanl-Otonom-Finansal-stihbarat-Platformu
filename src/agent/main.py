@@ -5,6 +5,7 @@ from __future__ import annotations
 import hmac
 import logging
 import os
+import threading
 from typing import Callable
 
 from fastapi import Depends, FastAPI, Header, HTTPException
@@ -30,6 +31,8 @@ class AjanYaniti(BaseModel):
     tokens_in: int = 0
     tokens_out: int = 0
     kaynaklar: list[str] = []
+    uyarilar: list[dict] = []
+    kaynak_bilgileri: list[dict] = []
 
 
 def hata_yaniti(e: Exception) -> HTTPException:
@@ -41,6 +44,17 @@ def hata_yaniti(e: Exception) -> HTTPException:
     return HTTPException(durum, detail={"kod": kod, "mesaj": mesaj})
 
 
+def _isit(durum: dict) -> None:
+    """İlk soruyu bekletmemek için hattı, vektör indeksini ve modeli arka planda hazırlar."""
+    try:
+        from src.graphrag.kurulum import gercek_cevapla
+        durum["fn"] = durum["fn"] or gercek_cevapla()
+        durum["fn"]("Koç Holding'in CEO'su kimdir?")
+        log.info("ajan ısındı")
+    except Exception as e:  # ısınma başarısızsa ilk istek normal yoldan dener
+        log.warning("ısınma atlandı: %s", siniflandir(e))
+
+
 def uygulama_olustur(cevapla_fn: Callable | None = None, token: str | None = None,
                      graf_fn: Callable | None = None, hazir_fn: Callable | None = None) -> FastAPI:
     """cevapla_fn(soru, **ek) -> Sonuc. Verilmezse ilk istekte gerçek hat kurulur (Neo4j ve Ollama gerekir).
@@ -48,6 +62,8 @@ def uygulama_olustur(cevapla_fn: Callable | None = None, token: str | None = Non
     app = FastAPI(title="ParaGöz GraphRAG Ajanı", version="0.1.0", description="İç servis: gateway dışında çağrılmaz.")
     durum = {"fn": cevapla_fn, "graf": graf_fn, "hazir": hazir_fn}
     beklenen = token if token is not None else os.getenv("INTERNAL_TOKEN", "")
+    if cevapla_fn is None and os.getenv("ISIT") == "1":
+        threading.Thread(target=_isit, args=(durum,), daemon=True).start()
 
     def kimlik(x_internal_token: str | None = Header(default=None)) -> None:
         # Token tanımlı değilse servis kapalı sayılır: açık bırakmak yerine reddederiz.
@@ -74,7 +90,8 @@ def uygulama_olustur(cevapla_fn: Callable | None = None, token: str | None = Non
             raise hata_yaniti(e) from e
         return AjanYaniti(cevap=s.cevap, atiflar=s.atiflar, atilan_atif=s.atilan_atif,
                           kanit_sayisi=s.kanit_sayisi, gecikme_ms=s.gecikme_ms,
-                          tokens_in=s.tokens_in, tokens_out=s.tokens_out, kaynaklar=list(s.kaynaklar or []))
+                          tokens_in=s.tokens_in, tokens_out=s.tokens_out, kaynaklar=list(s.kaynaklar or []),
+                          uyarilar=list(s.uyarilar or []), kaynak_bilgileri=list(s.kaynak_bilgileri or []))
 
     @app.get("/graf", tags=["ajan"], dependencies=[Depends(kimlik)], summary="Bilgi grafiği görünümü")
     def graf(ara: str = "", derinlik: int = 1, sinir: int = 80) -> dict:
@@ -97,13 +114,8 @@ def uygulama_olustur(cevapla_fn: Callable | None = None, token: str | None = Non
 
 
 def _neo4j_graf() -> Callable:
-    from src.agent.graf import graf_getir
-    from src.graf.writer import neo4j_reader, neo4j_runner
-
-    _, driver = neo4j_runner(os.getenv("NEO4J_URI", "bolt://localhost:7687"), os.getenv("NEO4J_USER", "neo4j"),
-                             os.getenv("NEO4J_PASSWORD", "paragoz-dev-sifre"))
-    okuyucu = neo4j_reader(driver)
-    return lambda ara, derinlik, sinir: graf_getir(okuyucu, ara, derinlik, sinir)
+    from src.agent.graf import neo4j_graf_gorunumu
+    return neo4j_graf_gorunumu()
 
 
 app = uygulama_olustur()
