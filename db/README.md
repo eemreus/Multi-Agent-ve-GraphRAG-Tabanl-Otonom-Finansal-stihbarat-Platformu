@@ -20,7 +20,7 @@ git pull
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 docker compose up -d postgres
-$env:DATABASE_URL = "postgresql+psycopg://paragoz:paragoz-dev-sifre@localhost:5432/paragoz"
+# DATABASE_URL .env dosyasından okunur (kur.ps1 üretir)
 alembic upgrade head          # 16 tabloyu kurar
 alembic downgrade base        # geri alır
 python -m pytest -q           # veritabanı testi de çalışır (DATABASE_URL tanımlıyken)
