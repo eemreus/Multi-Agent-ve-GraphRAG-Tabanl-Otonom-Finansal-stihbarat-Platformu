@@ -67,7 +67,11 @@ textarea.girdi { resize: vertical; line-height: 1.5; }
 .etiket { font-size: 13px; color: var(--soluk2); margin-bottom: 8px; font-weight: 500; display: block; }
 .chip { display: inline-flex; gap: 8px; align-items: center; background: var(--chip); border-radius: 7px; padding: 5px 10px; font-size: 12px; color: #cfdbe8; border: 0; }
 .chip b { color: var(--vurgu); }
-button.chip:hover { background: #20384f; }
+button.chip:hover, a.chip:hover { background: #20384f; }
+a.chip { text-decoration: none; }
+.chip .iz { margin: 0; font-size: 11px; }
+.uyari { border-color: var(--sari); }
+.uyari h3 { color: var(--sari); }
 .rozet { background: var(--chip); color: #b9c8d8; font-size: 12px; padding: 5px 11px; border-radius: 7px; white-space: nowrap; }
 .segment { display: flex; gap: 6px; }
 .segment button { padding: 9px 16px; border: 1px solid #2a4157; border-radius: 9px; background: none; color: var(--soluk2); font-size: 13px; }

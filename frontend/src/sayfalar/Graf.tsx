@@ -2,7 +2,7 @@ import cytoscape, { type Core } from "cytoscape";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
 import { api } from "../api";
-import { Bos, Hata, Yukleniyor } from "../bilesenler/ortak";
+import { Bos, Hata, KaynakChip, Yukleniyor } from "../bilesenler/ortak";
 import type { Graf as GrafVeri, GrafDugum, GrafIliski } from "../tipler";
 import { useYukle } from "../yukle";
 
@@ -134,7 +134,11 @@ export function Graf() {
           {yukleniyor && !veri && <Yukleniyor baslik="Graf yükleniyor…" />}
           {hata && <Hata metin={hata} tekrar={tekrar} />}
           {!hata && veri && veri.dugumler.length === 0 && (
-            <Bos baslik="Bu aramayla eşleşen varlık yok" metin="Aramayı kısaltmayı dene ya da kutuyu boşaltıp tüm grafı aç." />
+            aranan ? (
+              <Bos baslik="Bu aramayla eşleşen varlık yok" metin="Aramayı kısaltmayı dene ya da kutuyu boşaltıp tüm grafı aç." />
+            ) : (
+              <Bos baslik="Graf henüz boş" metin="Sayfaları grafa yüklemek için: python -m src.graf.ingest --sirket hepsi" />
+            )
           )}
           <div ref={kapsayici} className="cy" />
           {secim && (
@@ -157,9 +161,7 @@ export function Graf() {
                   {secim.i.sayfalar.length > 0 && (
                     <div className="rozetler">
                       {secim.i.sayfalar.map((s) => (
-                        <span className="chip" key={s}>
-                          {s}
-                        </span>
+                        <KaynakChip key={s} kimlik={s} kaynak={secim.i.kaynak_bilgileri?.find((k) => k.source_id === s)} />
                       ))}
                     </div>
                   )}

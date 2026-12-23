@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import type { Guven } from "../tipler";
+import type { Guven, Kaynak } from "../tipler";
 
 const ETIKET: Record<Guven, string> = {
   yuksek: "Yüksek",
@@ -22,11 +22,35 @@ export function Muhur({ guven, atif, buyuk }: { guven: Guven | null; atif: numbe
   );
 }
 
-export function KaynakChip({ no, kimlik }: { no?: number; kimlik: string }) {
-  return (
-    <span className="chip">
+const TUR_ADI: Record<string, string> = {
+  resmi: "resmi kaynak",
+  ajans: "haber ajansı",
+  haber: "haber sitesi",
+  finans_portali: "finans portalı",
+  ansiklopedi: "ansiklopedi",
+};
+
+/** REQ-03: kaynağın adı, türü ve erişim tarihi; adresi varsa yeni sekmede açılan bağlantı. */
+export function KaynakChip({ no, kimlik, kaynak }: { no?: number; kimlik: string; kaynak?: Kaynak }) {
+  const tarih = tarihYaz(kaynak?.erisim_tarihi ?? null);
+  // yalnızca http(s) adresleri bağlantı olur (javascript: gibi adresler açılmaz)
+  const url = /^https?:\/\//i.test(kaynak?.url ?? "") ? kaynak?.url : undefined;
+  const icerik = (
+    <>
       {no !== undefined && <b>[{no}]</b>}
-      {kimlik}
+      {kaynak?.yayinci || kimlik}
+      {kaynak?.kaynak_turu && <span className="iz">{TUR_ADI[kaynak.kaynak_turu] ?? kaynak.kaynak_turu}</span>}
+      {tarih && <span className="iz">erişim: {tarih}</span>}
+    </>
+  );
+  return url ? (
+    <a className="chip" href={url} target="_blank" rel="noreferrer noopener" title={kaynak?.baslik || url}>
+      {icerik}
+      <span aria-hidden="true">↗</span>
+    </a>
+  ) : (
+    <span className="chip" title={kimlik}>
+      {icerik}
     </span>
   );
 }

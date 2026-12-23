@@ -65,14 +65,33 @@ export function Sistem() {
                       {durumMetni(veri.bilesenler.graf, "Graf").metin}
                     </td>
                   </tr>
-                  <tr>
-                    <td>Hibrit erişim (graf + vektör)</td>
-                    <td>{veri.bilesenler.hibrit ? "Açık" : "Kapalı (GRAPHRAG_HIBRIT=1 ile açılır)"}</td>
-                  </tr>
-                  <tr>
-                    <td>Pasaj sıralama</td>
-                    <td>{veri.bilesenler.gomme ? "Gömme benzerliği" : "Anahtar sözcük (GRAPHRAG_PASAJ=gomme ile gömme)"}</td>
-                  </tr>
+                  {veri.bilesenler.sayfa_sayisi !== undefined && (
+                    <tr>
+                      <td>Kaynak sayfa metni</td>
+                      <td className={veri.bilesenler.sayfa_sayisi > 0 ? "iyi" : "kotu"}>
+                        {veri.bilesenler.sayfa_sayisi > 0
+                          ? `${veri.bilesenler.sayfa_sayisi} sayfa`
+                          : "Yok. python -m src.toplama.indir ile indir."}
+                      </td>
+                    </tr>
+                  )}
+                  {veri.bilesenler.motor === "klasik" ? (
+                    <>
+                      <tr>
+                        <td>Hibrit erişim (graf + vektör)</td>
+                        <td>{veri.bilesenler.hibrit ? "Açık" : "Kapalı (GRAPHRAG_HIBRIT=1 ile açılır)"}</td>
+                      </tr>
+                      <tr>
+                        <td>Pasaj sıralama</td>
+                        <td>{veri.bilesenler.gomme ? "Gömme benzerliği" : "Anahtar sözcük (GRAPHRAG_PASAJ=gomme ile gömme)"}</td>
+                      </tr>
+                    </>
+                  ) : (
+                    <tr>
+                      <td>Arama motoru</td>
+                      <td>Hibrit: sözcük (BM25) + anlam (gömme) + graf</td>
+                    </tr>
+                  )}
                 </>
               )}
             </tbody>
@@ -128,17 +147,19 @@ export function Sistem() {
                     <td>{o.ad}</td>
                     <td>{o.olculen}</td>
                     <td>{o.hedef}</td>
-                    <td className={o.karsilandi ? "iyi" : "kotu"}>{o.karsilandi ? "Karşılandı" : "Karşılanmadı"}</td>
+                    <td className={o.karsilandi ? "iyi" : o.karsilandi === null ? "bekliyor" : "kotu"}>
+                      {o.karsilandi === null ? "Ölçülmedi" : o.karsilandi ? "Karşılandı" : "Karşılanmadı"}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
             <p className="iz" style={{ marginTop: 12 }}>
-              {h.soru_sayisi} soruluk test setinden, results/ klasöründeki son ölçüm dosyalarına göre.
+              {h.soru_sayisi} soruluk test setinden. Kaynak: {h.kaynak ?? "results/ klasöründeki son ölçüm"}.
             </p>
           </>
         ) : (
-          <p className="bekliyor">Ölçüm bekliyor. results/ klasöründe GraphRAG ve vektör sonuç dosyaları yok.</p>
+          <p className="bekliyor">Ölçüm bekliyor. Servisler açıkken python -m src.olcum.otomatik komutunu çalıştır.</p>
         )}
       </section>
     </>
