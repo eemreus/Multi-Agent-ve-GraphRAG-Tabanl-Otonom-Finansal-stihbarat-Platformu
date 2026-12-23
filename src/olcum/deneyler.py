@@ -53,7 +53,7 @@ def hedef_ozeti(klasor: Path = Path("results")) -> dict | None:
     """Proje hedeflerine karşı son ölçüm (src.olcum.run ile aynı hesap). Sonuç dosyaları yoksa None."""
     g, v = Path(klasor) / "graphrag.json", Path(klasor) / "vektor-sonuc.json"
     if not (g.exists() and v.exists()):
-        return None
+        return _puanlardan_ozet(Path(klasor) / "puanlar.csv")
     from .run import birlestir
     veri = birlestir([json.loads(g.read_text(encoding="utf-8")), json.loads(v.read_text(encoding="utf-8"))])
     qs = [q for q in veri["questions"] if "graph" in q and "vector" in q]
@@ -65,10 +65,37 @@ def hedef_ozeti(klasor: Path = Path("results")) -> dict | None:
     uydurma = fabricated_citation_rate([Citation(**c) for q in qs for c in q["graph"].get("citations", [])],
                                        veri["sources"])
     p95 = percentile([q["graph"]["latency_ms"] for q in qs])
-    return {"soru_sayisi": len(qs), "olcutler": [
+    return {"soru_sayisi": len(qs), "kaynak": "results/graphrag.json ve results/vektor-sonuc.json", "olcutler": [
         {"ad": "Uydurma atıf oranı", "olculen": f"%{uydurma * 100:.1f}".replace(".", ","), "hedef": "< %5",
          "karsilandi": uydurma < TARGETS["fabricated_citation_rate"]},
         {"ad": "F1 farkı (GraphRAG − vektör RAG)", "olculen": f"{'−' if kazanc < 0 else '+'}%{abs(kazanc) * 100:.0f}",
+         "hedef": "≥ +%20", "karsilandi": kazanc >= TARGETS["f1_gain"]},
+        {"ad": "p95 gecikme", "olculen": f"{p95 / 1000:.1f} sn".replace(".", ","), "hedef": "< 2,5 sn",
+         "karsilandi": p95 < TARGETS["p95_latency_ms"]}]}
+
+
+def _puanlardan_ozet(yol: Path) -> dict | None:
+    """Ham sonuç dosyaları bu makinede yoksa, depodaki soru bazlı gerçek ölçüm kaydından (puanlar.csv) özet.
+    Atıflar o dosyada olmadığı için uydurma atıf oranı 'ölçülmedi' gösterilir."""
+    if not yol.exists():
+        return None
+    import csv
+    with yol.open(encoding="utf-8-sig", newline="") as f:
+        satirlar = list(csv.DictReader(f, delimiter=";"))
+    if not satirlar:
+        return None
+    try:
+        gf = sum(float(s["f1_graphrag"]) for s in satirlar) / len(satirlar)
+        vf = sum(float(s["f1_vektor"]) for s in satirlar) / len(satirlar)
+        p95 = percentile([float(s["gecikme_graphrag_ms"]) for s in satirlar])
+    except (KeyError, ValueError):
+        return None
+    kazanc = f1_gain(gf, vf)
+    f3 = lambda x: f"{x:.3f}".replace(".", ",")
+    return {"soru_sayisi": len(satirlar), "kaynak": "results/puanlar.csv (kayıtlı son ölçüm)", "olcutler": [
+        {"ad": "Uydurma atıf oranı", "olculen": "bu dosyada yok", "hedef": "< %5", "karsilandi": None},
+        {"ad": "F1 farkı (GraphRAG − vektör RAG)",
+         "olculen": f"{'−' if kazanc < 0 else '+'}%{abs(kazanc) * 100:.0f} ({f3(gf)} / {f3(vf)})",
          "hedef": "≥ +%20", "karsilandi": kazanc >= TARGETS["f1_gain"]},
         {"ad": "p95 gecikme", "olculen": f"{p95 / 1000:.1f} sn".replace(".", ","), "hedef": "< 2,5 sn",
          "karsilandi": p95 < TARGETS["p95_latency_ms"]}]}
