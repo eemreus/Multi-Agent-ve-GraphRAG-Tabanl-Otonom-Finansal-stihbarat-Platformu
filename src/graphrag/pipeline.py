@@ -75,6 +75,8 @@ class Sonuc:
     tokens_in: int = 0
     tokens_out: int = 0
     kaynaklar: list[str] = field(default_factory=list)  # bakılan kaynak sayfa kimlikleri (vektör RAG atıf üretmez)
+    uyarilar: list[dict] = field(default_factory=list)  # REQ-04: çelişki, düşük güvenilirlik, doğrulanamayan sayı
+    kaynak_bilgileri: list[dict] = field(default_factory=list)  # REQ-03: bakılan sayfaların bağlantı ve erişim tarihi
 
 
 def _json(raw: str) -> dict:

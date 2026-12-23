@@ -25,8 +25,8 @@ import requests
 from src.graf.extractor import chunk_text
 
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
-GEN_MODEL = os.environ.get("OLLAMA_MODEL", "llama3.1:8b")
-EMBED_MODEL = os.environ.get("OLLAMA_EMBED_MODEL", "bge-m3")  # çok dilli, Türkçe'de nomic-embed-text'ten iyi
+GEN_MODEL = os.environ.get("OLLAMA_MODEL") or "llama3.1:8b"
+EMBED_MODEL = os.environ.get("OLLAMA_EMBED_MODEL") or "bge-m3"  # çok dilli, Türkçe'de nomic-embed-text'ten iyi
 PARCA_BOYU = 1200  # karakter; kısa parça aramayı keskinleştirir
 TOP_K = 4
 INDEKS_YOLU = Path("results/vektor-indeks.json")
@@ -58,22 +58,32 @@ class Parca:
 
 # ---------- Ollama ----------
 
+def _adres() -> str:
+    """Her çağrıda okunur: .env, modül içe aktarıldıktan sonra yüklenmiş olabilir."""
+    return os.environ.get("OLLAMA_URL") or OLLAMA_URL
+
+
 def ollama_embed(metinler: list[str], batch: int = 16) -> list[list[float]]:
     out: list[list[float]] = []
     for i in range(0, len(metinler), batch):
-        r = requests.post(f"{OLLAMA_URL}/api/embed",
+        r = requests.post(f"{_adres()}/api/embed",
                           json={"model": EMBED_MODEL, "input": metinler[i:i + batch]}, timeout=180)
         r.raise_for_status()
         out.extend(r.json()["embeddings"])
     return out
 
 
-def ollama_generate(prompt: str) -> str:
-    r = requests.post(f"{OLLAMA_URL}/api/generate",
-                      json={"model": GEN_MODEL, "prompt": prompt, "stream": False,
+def ollama_generate_ayrintili(prompt: str, model: str | None = None) -> tuple[str, int, int]:
+    r = requests.post(f"{_adres()}/api/generate",
+                      json={"model": model or GEN_MODEL, "prompt": prompt, "stream": False,
                             "options": {"temperature": 0, "num_predict": 120}}, timeout=300)
     r.raise_for_status()
-    return r.json()["response"].strip()
+    d = r.json()
+    return d["response"].strip(), int(d.get("prompt_eval_count") or 0), int(d.get("eval_count") or 0)
+
+
+def ollama_generate(prompt: str) -> str:
+    return ollama_generate_ayrintili(prompt)[0]
 
 
 # ---------- Korpus ve indeks ----------
