@@ -132,19 +132,27 @@ def ollama_generate(prompt: str, model: str = "llama3.1:8b", url: str = "http://
 
 def ollama_generate_ayrintili(prompt: str, model: str = "llama3.1:8b",
                               url: str = "http://localhost:11434",
-                              zaman_asimi: float | None = None) -> tuple[str, int, int]:
+                              zaman_asimi: float | None = None, json_bicim: bool = True,
+                              num_predict: int = 1500) -> tuple[str, int, int]:
     """(cevap, girdi tokenı, çıktı tokenı). Token sayıları Ollama yanıtındaki prompt_eval_count ve eval_count.
     zaman_asimi (sn): verilmezse OLLAMA_TIMEOUT_SN, o da yoksa 240. Süre aşılırsa requests.Timeout fırlar
     (API bunu 504 'model_zaman_asimi' olarak bildirir)."""
-    r = requests.post(
-        f"{url}/api/generate",
-        json={"model": model, "prompt": prompt, "stream": False, "format": "json",
-              "options": {"temperature": 0, "num_predict": 1500, "num_ctx": 8192, "repeat_penalty": 1.1}},
-        timeout=zaman_asimi or float(os.getenv("OLLAMA_TIMEOUT_SN", "240")),
-    )
+    istek = {"model": model, "prompt": prompt, "stream": False,
+             "options": {"temperature": 0, "num_predict": num_predict, "num_ctx": 8192, "repeat_penalty": 1.1}}
+    if json_bicim:  # düz metin cevap isteyen çağrılar (vektör RAG, sade mod) JSON'a zorlanmamalı
+        istek["format"] = "json"
+    r = requests.post(f"{url}/api/generate", json=istek,
+                      timeout=zaman_asimi or float(os.getenv("OLLAMA_TIMEOUT_SN", "240")))
     r.raise_for_status()
     d = r.json()
     return d["response"], int(d.get("prompt_eval_count") or 0), int(d.get("eval_count") or 0)
+
+
+def ollama_generate_duz(prompt: str, model: str = "llama3.1:8b", url: str = "http://localhost:11434",
+                        zaman_asimi: float | None = None) -> tuple[str, int, int]:
+    """Düz metin cevap (JSON zorlaması yok, kısa çıktı): vektör RAG ve GraphRAG sade modu için."""
+    metin, g, c = ollama_generate_ayrintili(prompt, model, url, zaman_asimi, json_bicim=False, num_predict=150)
+    return metin.strip(), g, c
 
 
 @dataclass

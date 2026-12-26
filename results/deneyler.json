@@ -1,88 +1,56 @@
 {
- "model": "llama3.1:8b",
+ "model": null,
  "deney1": {
   "durum": "olculdu",
   "satirlar": [
    {
     "tur": "Tek adım",
     "soru": 10,
-    "graphrag": 0.824,
+    "graphrag": 0.803,
     "vektor": 0.967,
-    "fark": -0.143,
-    "kazanc_yuzde": -14.8
+    "fark": -0.164,
+    "kazanc_yuzde": -17.0
    },
    {
     "tur": "İki adım",
     "soru": 15,
-    "graphrag": 0.461,
-    "vektor": 0.486,
-    "fark": -0.025,
-    "kazanc_yuzde": -5.1
+    "graphrag": 0.454,
+    "vektor": 0.647,
+    "fark": -0.193,
+    "kazanc_yuzde": -29.8
    },
    {
     "tur": "Üç adım",
     "soru": 10,
-    "graphrag": 0.196,
-    "vektor": 0.232,
-    "fark": -0.036,
-    "kazanc_yuzde": -15.5
+    "graphrag": 0.256,
+    "vektor": 0.321,
+    "fark": -0.065,
+    "kazanc_yuzde": -20.2
    },
    {
     "tur": "Çelişki",
     "soru": 5,
-    "graphrag": 0.123,
-    "vektor": 0.219,
-    "fark": -0.096,
-    "kazanc_yuzde": -43.8
+    "graphrag": 0.119,
+    "vektor": 0.161,
+    "fark": -0.042,
+    "kazanc_yuzde": -26.1
    },
    {
     "tur": "Tümü",
     "soru": 40,
-    "graphrag": 0.443,
-    "vektor": 0.509,
-    "fark": -0.066,
-    "kazanc_yuzde": -13.0
+    "graphrag": 0.45,
+    "vektor": 0.585,
+    "fark": -0.135,
+    "kazanc_yuzde": -23.1
    }
   ]
  },
  "deney2": {
-  "durum": "olculdu",
-  "satirlar": [
-   {
-    "derinlik": 1,
-    "soru": 10,
-    "f1": 0.566,
-    "ortalama_sn": 11.1
-   },
-   {
-    "derinlik": 2,
-    "soru": 10,
-    "f1": 0.666,
-    "ortalama_sn": 10.3
-   },
-   {
-    "derinlik": 3,
-    "soru": 10,
-    "f1": 0.666,
-    "ortalama_sn": 9.8
-   }
-  ]
+  "durum": "bekliyor",
+  "satirlar": []
  },
  "deney3": {
-  "durum": "olculdu",
-  "satirlar": [
-   {
-    "durum": "Önbellek kapalı (ikinci sorgu)",
-    "ortalama_sn": 9.87,
-    "model_cagrisi": 10
-   },
-   {
-    "durum": "Önbellek açık (ikinci sorgu)",
-    "ortalama_sn": 1.42,
-    "model_cagrisi": 2
-   }
-  ]
- },
- "sure_dk": 10.4,
- "soru_sayisi": 10
+  "durum": "bekliyor",
+  "satirlar": []
+ }
 }
